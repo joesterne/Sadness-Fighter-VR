@@ -8,6 +8,7 @@ import sys
 
 import numpy as np
 from scipy import signal
+from scipy.io import wavfile
 
 SR = 32000
 rng = np.random.default_rng(20261006)
@@ -43,7 +44,7 @@ def bandpass(x, lo, hi, order=2):
     b, a = signal.butter(order, [lo / (SR / 2), hi / (SR / 2)], 'band')
     return signal.lfilter(b, a, x)
 
-def smooth_noise(n, rate_hz, seed_scale=1.0):
+def smooth_noise(n, rate_hz):
     """Slow random control signal in [0,1] changing at roughly rate_hz."""
     k = max(4, int(n / SR * rate_hz) + 4)
     pts = rng.random(k)
@@ -95,7 +96,6 @@ def fade_edges(x, ms=4):
 
 def write(folder, name, x):
     data = np.clip(x, -1, 1)
-    from scipy.io import wavfile
     wavfile.write(os.path.join(folder, name + '.wav'), SR, (data * 32767).astype(np.int16))
 
 
