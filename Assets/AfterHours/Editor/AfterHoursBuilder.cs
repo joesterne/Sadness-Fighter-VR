@@ -58,7 +58,7 @@ namespace AfterHours.Editor
             // Reopen from disk so the editor shows exactly what ships. Meshes rewritten in place during the build can otherwise draw stale data in the editor.
             EditorSceneManager.OpenScene(ScenePath,OpenSceneMode.Single);var saved=Object.FindAnyObjectByType<GameDirector>();if(saved)Selection.activeGameObject=saved.gameObject;
             if(SceneView.lastActiveSceneView)SceneView.lastActiveSceneView.LookAt(new Vector3(0,1.8f,3),Quaternion.Euler(12,0,0),13);
-            Debug.Log("After Hours: scene authored, ten rooms (the lobby, eight chapters and the rooftop), hands/controllers, Quest build settings ready.");
+            Debug.Log("After Hours: scene authored, eleven rooms (the lobby, nine chapters and the rooftop), hands/controllers, Quest build settings ready.");
         }
         static Material Mat(string name,Color color,float metallic=0,float smoothness=.15f,Texture texture=null)
         {
@@ -87,6 +87,17 @@ namespace AfterHours.Editor
             m.shader=shader;m.SetColor("_BaseColor",new Color(color.r,color.g,color.b,alpha));
             m.SetFloat("_Surface",1);m.SetFloat("_Blend",0);m.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);m.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);m.SetFloat("_ZWrite",0);m.SetFloat("_Cull",0);
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");m.renderQueue=queue;m.SetOverrideTag("RenderType","Transparent");m.enableInstancing=true;EditorUtility.SetDirty(m);return m;
+        }
+        // A see-through copy of a solid Lit look, saved next to it ("42 Fading - ..."), for things that fade away. It starts fully opaque;
+        // the game turns its alpha down while playing (on its own runtime copy, so the asset never changes).
+        static Material FadingCopy(Material solid)
+        {
+            if(!solid)return null;
+            string path=Folder+"42 Fading - "+solid.name+".mat";var m=AssetDatabase.LoadAssetAtPath<Material>(path);
+            if(!m){m=new Material(solid);AssetDatabase.CreateAsset(m,path);}
+            m.shader=solid.shader;m.CopyPropertiesFromMaterial(solid);m.shaderKeywords=solid.shaderKeywords;
+            m.SetFloat("_Surface",1);m.SetFloat("_Blend",0);m.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);m.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);m.SetFloat("_ZWrite",0);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");m.renderQueue=3000;m.SetOverrideTag("RenderType","Transparent");m.enableInstancing=true;EditorUtility.SetDirty(m);return m;
         }
         // Flat, unlit white that takes the colour of each particle that is drawn with it (the confetti). Opaque and two-sided.
         static Material Tint(string name)
@@ -154,6 +165,11 @@ namespace AfterHours.Editor
             // The NDA web: pale silk that lets the room show through, a dark spider with eyes that glow red in any light, and fire.
             Art.Silk=Fade("34 Cobweb silk",Hex("#DCE4E8"),.62f);Art.SpiderBody=Mat("35 Spider",Hex("#1E1A24"),0,.35f);
             Art.SpiderEye=Unlit("36 Spider eyes",Hex("#FF2414"));Art.Flame=Unlit("37 Flame",Hex("#FF7A1A"));Art.FlameCore=Unlit("37a Flame core",Hex("#FFD45C"));
+            // The Fishbowl: faint glass with a brighter lip, sea-green water you can see your legs through, a paler spill, and coloured gravel.
+            Art.BowlGlass=Fade("39 Fishbowl glass",Hex("#CFEAEE"),.14f);Art.BowlRim=Fade("39a Fishbowl rim",Hex("#F2FBFC"),.45f);
+            Art.BowlWater=Fade("40 Fishbowl water",Hex("#3F9DAE"),.3f);Art.Puddle=Fade("40a Spilled water",Hex("#6FB8C4"),.5f);
+            Art.Gravel=Mat("41 Aquarium gravel",Hex("#C7A27C"),0,.2f);
+            Art.Fading=FadingCopy;
             Art.Font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
             if(!Art.Font)Art.Font=TMP_Settings.defaultFontAsset;
             // Lettering with an outline: light text gets a deep-blue one, dark text an ivory one, so a sign stays readable over whatever is behind it.
@@ -284,7 +300,7 @@ namespace AfterHours.Editor
         }
         public static void ConfigureQuest()
         {
-            PlayerSettings.companyName="After Hours Studio";PlayerSettings.productName="After Hours";PlayerSettings.bundleVersion="0.8.3";PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,"com.afterhours.mindoffice");
+            PlayerSettings.companyName="After Hours Studio";PlayerSettings.productName="After Hours";PlayerSettings.bundleVersion="1.1.0";PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,"com.afterhours.mindoffice");
             // The Meta Quest Store (and the Developer Dashboard's release channels) expect Android API 34 as the target.
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android,ScriptingImplementation.IL2CPP);PlayerSettings.Android.targetArchitectures=AndroidArchitecture.ARM64;PlayerSettings.Android.minSdkVersion=AndroidSdkVersions.AndroidApiLevel32;PlayerSettings.Android.targetSdkVersion=AndroidSdkVersions.AndroidApiLevel34;
             PlayerSettings.colorSpace=ColorSpace.Linear;PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android,false);PlayerSettings.SetGraphicsAPIs(BuildTarget.Android,new[]{GraphicsDeviceType.Vulkan});PlayerSettings.runInBackground=true;PlayerSettings.defaultInterfaceOrientation=UIOrientation.LandscapeLeft;
@@ -350,6 +366,8 @@ namespace AfterHours.Editor
             if(d.ambush&&d.ambush.changing&&t.IsChildOf(d.ambush.changing))return true;
             // The NDA web: the webs, the machete, the spider and its fire.
             if(d.web&&d.web.changing&&t.IsChildOf(d.web.changing))return true;
+            // The Fishbowl: the glass and its cracks, the water, the hammer and the giants, which fade.
+            if(d.fishbowl&&d.fishbowl.changing&&t.IsChildOf(d.fishbowl.changing))return true;
             // The rooftop's drifting clouds and balloon.
             if(d.rooftop&&d.rooftop.moving&&t.IsChildOf(d.rooftop.moving))return true;
             // The archive's drifting pages, and its far stacks, which are already a few large meshes of their own and stay out of the batches near the signs.

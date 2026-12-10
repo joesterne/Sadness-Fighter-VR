@@ -11,7 +11,7 @@ namespace AfterHours
         static Color ivory=new Color(.92f,.91f,.85f), muted=new Color(.61f,.76f,.77f), dark=new Color(.08f,.15f,.2f);
         public static void Build(GameDirector director)
         {
-            d=director;d.rooms=new MindRoom[10];backings.Clear();fits.Clear();
+            d=director;d.rooms=new MindRoom[11];backings.Clear();fits.Clear();
             NewRoom(0,"The lobby",Vector3.zero,new Vector3(0,.05f,-4));Hub();
             NewRoom(1,"Ocean of shame",new Vector3(80,0,0),new Vector3(0,.3f,-1));Ocean();
             NewRoom(2,"Heavy things",new Vector3(160,0,0),new Vector3(0,.04f,-2.4f));Warehouse();
@@ -22,6 +22,7 @@ namespace AfterHours
             NewRoom(7,"The rage room",new Vector3(560,0,0),new Vector3(0,.04f,-1.25f));Rage();
             NewRoom(8,"The ambush",new Vector3(640,0,0),new Vector3(0,.04f,-1.9f));Ambush();
             NewRoom(9,"The NDA web",new Vector3(720,0,0),new Vector3(0,.04f,-1));Web();
+            NewRoom(10,"The Fishbowl",new Vector3(800,0,0),new Vector3(0,FishbowlRoom.Bed+.04f,FishbowlSeat));Fishbowl();
             Menu();BackgroundMusic();
             FitPlates();
             // Signs that only guide or reassure can be switched off together (clean mode). Labels on buttons, doors and objects stay.
@@ -203,15 +204,17 @@ namespace AfterHours
             MenuButton(two,"Menu close page 2","CLOSE",.19f,.29f-RingLine,Art.Coral,ActionKind.CloseMenu,.12f,.055f);
             Art.Text("Reset intro","Tick the rooms to put back the way they started:\nobjects home, the clowns big again, a whole computer.\nFinished chapters and earned outfits stay saved.",OnPage(0,.205f,-.002f),.0145f,pencil,.48f,two);
             menu.resetToggles=new TextMeshPro[d.rooms.Length];
-            int[] order={1,2,3,4,6,RageRoom.Room,AmbushRoom.Room,WebRoom.Room,5};
+            // Ten rooms in two columns of five, then ALL ROOMS across the bottom. Rows are packed a little closer than the comfort page's.
+            int[] order={1,2,3,4,6,RageRoom.Room,AmbushRoom.Room,WebRoom.Room,FishbowlRoom.Room,5};
+            const float ResetRow=.078f;
             for(int i=0;i<order.Length;i++)
             {
-                int room=order[i];float x=i%2==0?-.12f:.12f,y=.13f-(i/2)*.085f;
+                int room=order[i];float x=i%2==0?-.12f:.12f,y=.13f-(i/2)*ResetRow;
                 menu.resetToggles[room]=MenuButton(two,"Reset toggle "+room,d.rooms[room].title.ToUpperInvariant(),x,y-RingLine,Art.Navy,ActionKind.ResetToggle,value:room);
             }
-            menu.resetAll=MenuButton(two,"Reset toggle all","ALL ROOMS",.12f,.13f-4*.085f-RingLine,Art.Teal,ActionKind.ResetAllToggle);
-            MenuButton(two,"Reset ticked rooms","RESET TICKED ROOMS",0,-.305f-RingLine,Art.Coral,ActionKind.ResetChosen,.465f);
-            menu.resetNote=Art.Text("Reset note","",OnPage(0,-.375f,-.002f),.017f,ink,.48f,two);
+            menu.resetAll=MenuButton(two,"Reset toggle all","ALL ROOMS",0,.13f-5*ResetRow-RingLine,Art.Teal,ActionKind.ResetAllToggle,.465f);
+            MenuButton(two,"Reset ticked rooms","RESET TICKED ROOMS",0,-.345f-RingLine,Art.Coral,ActionKind.ResetChosen,.465f);
+            menu.resetNote=Art.Text("Reset note","",OnPage(0,-.405f,-.002f),.017f,ink,.48f,two);
             // The page-turn tabs stand out from either side of the binder, level with its middle, and never turn with the page.
             MenuButton(root,"Menu page back","<",-.305f,-.068f,Art.Teal,ActionKind.MenuPage,.05f,.16f,-1);
             MenuButton(root,"Menu page forward",">",.305f,-.068f,Art.Teal,ActionKind.MenuPage,.05f,.16f,1);
@@ -278,6 +281,8 @@ namespace AfterHours
             music.byRoom=new AudioClip[d.rooms.Length];
             AudioClip tide=SoundBank.Get("Music - Slow tide"),lanterns=SoundBank.Get("Music - Paper lanterns"),night=SoundBank.Get("Music - Night window");
             music.byRoom[1]=tide;music.byRoom[3]=lanterns;music.byRoom[4]=night;music.byRoom[RageRoom.Room]=SoundBank.Get("Music - Overtime");music.afterRage=tide;music.byRoom[AmbushRoom.Room]=night;
+            // The Fishbowl is all water: Slow tide, like the ocean.
+            music.byRoom[FishbowlRoom.Room]=tide;
         }
         // A sign that says one thing to a player using hands and another to a player using controllers, and follows them if they switch.
         static TextMeshPro Words(TextMeshPro text,string hands,string controllers)
@@ -365,14 +370,16 @@ namespace AfterHours
             Door("05","The old\nrésumé","Let go of who you\nwere for them.",new Vector3(6.82f,0,-2.6f),90,Art.Gold,6);
             Door("06","The rage\nroom","Break the old work\ncomputer. Let it out.",new Vector3(-6.82f,0,4.05f),-90,Art.Coral,RageRoom.Room);
             Door("07","The\nambush","Starts in the dark.\nName what happened.",new Vector3(6.82f,0,4.05f),90,Art.Gold,AmbushRoom.Room);
-            // The side walls are full, so door 08 stands on the entrance wall, to the right behind the arrival point.
+            // The side walls are full, so doors 08 and 09 stand on the entrance wall, either side behind the arrival point.
             Door("08","The NDA\nweb","Cut through what\nyou could not say.",new Vector3(4.3f,0,-4.92f),180,Art.Coral,WebRoom.Room);
+            // Door 09 mirrors it on the other side of the entrance, to the left behind the arrival point.
+            Door("09","The\nFishbowl","Everyone is watching.\nBreak the glass.",new Vector3(-4.3f,0,-4.92f),180,Art.Teal,FishbowlRoom.Room);
             // A detailed, polished memory occupies the end of each side of the lobby.
             MemoryOffice(new Vector3(-4.6f,0,12));MemoryOffice(new Vector3(4.6f,0,12));
             Art.Box("Reception console",new Vector3(0,.62f,-.3f),new Vector3(4f,1.24f,.65f),Art.Navy);
             Art.Box("Brass console cap",new Vector3(0,1.25f,-.3f),new Vector3(4.1f,.06f,.72f),Art.Gold);
             Art.Text("Welcome","YOU CAN BEGIN ANYWHERE",new Vector3(0,1.07f,-.64f),.17f,ivory,3.4f);
-            d.lobbyProgress=Art.Text("Journey progress","0 / 8   ROOMS EXPLORED\nYour pace. No score. No deadline.",new Vector3(0,.55f,-.645f),.13f,muted,3.4f);
+            d.lobbyProgress=Art.Text("Journey progress","0 / 9   ROOMS EXPLORED\nYour pace. No score. No deadline.",new Vector3(0,.55f,-.645f),.13f,muted,3.4f);
             // The board hangs above the lines of sight from the arrival point to the side doors (they pass between 1.1 and 2.4 m here).
             Backed(0,"Move instructions",Fitted(Art.Box("Getting started board",new Vector3(3.5f,3.2f,2.85f),new Vector3(2.9f,1.35f,.08f),Art.Navy),.14f,1.4f));
             Words(Art.Text("Move instructions","",new Vector3(3.5f,3.2f,2.8f),.14f,ivory,2.7f),"POINT AND PINCH TO CHOOSE\nPinch an object to hold it. Point where it belongs and let go.\nLeft palm pinch: the menu.","POINT AND SQUEEZE TO CHOOSE\nTrigger or grip holds an object. Point where it belongs and let go.\nLeft menu button: the menu.");
@@ -628,6 +635,12 @@ namespace AfterHours
             Art.Box("Pin copier",new Vector3(-.095f,.141f,.109f),new Vector3(.03f,.024f,.006f),Art.Cream,false,jamPin,.001f);
             Art.Box("Pin copier lid",new Vector3(-.095f,.155f,.109f),new Vector3(.032f,.005f,.007f),Art.Ink,false,jamPin,0);
             Art.Box("Pin paper",new Vector3(-.089f,.162f,.11f),new Vector3(.014f,.01f,.002f),Art.White,false,jamPin,0).transform.localRotation=Quaternion.Euler(0,0,-12);
+            // The Fishbowl's pin: a little orange goldfish, swimming free, on a sea-glass disc.
+            var goldfishPin=Look("goldfish-pin",m.torso).group.transform;
+            Art.Shape("Pin disc",PrimitiveType.Cylinder,new Vector3(-.095f,.15f,.104f),new Vector3(.06f,.004f,.06f),Art.Mint,false,goldfishPin).transform.localRotation=Quaternion.Euler(90,0,0);
+            Art.Shape("Pin fish",PrimitiveType.Sphere,new Vector3(-.099f,.15f,.109f),new Vector3(.03f,.018f,.008f),Art.Orange,false,goldfishPin);
+            Art.Box("Pin fish tail",new Vector3(-.078f,.15f,.109f),new Vector3(.014f,.016f,.004f),Art.Orange,false,goldfishPin,.002f).transform.localRotation=Quaternion.Euler(0,0,45);
+            Art.Shape("Pin fish eye",PrimitiveType.Sphere,new Vector3(-.108f,.153f,.113f),Vector3.one*.004f,Art.Ink,false,goldfishPin);
             // Arms are two fixed-length segments each, bent by the pose; hands follow tracked hands or controllers.
             for(int i=0;i<2;i++)
             {

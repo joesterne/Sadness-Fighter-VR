@@ -27,6 +27,10 @@ namespace AfterHours
         public static Material ArchiveStacks;
         // The NDA web: see-through silk, the spider and its red eyes, and the flames of the hat and the fire.
         public static Material Silk, SpiderBody, SpiderEye, Flame, FlameCore;
+        // The Fishbowl: clear glass and its brighter rim, the water in the bowl and the water spilled across the floor, and the gravel bed.
+        public static Material BowlGlass, BowlRim, BowlWater, Puddle, Gravel;
+        // A see-through copy of a solid look, for things that fade away (the Fishbowl's giants). Set by the editor builder, which saves each copy as an asset.
+        public static System.Func<Material, Material> Fading;
         public static TMP_FontAsset Font;
         // Outlined lettering. Light text gets a deep-blue outline and dark text an ivory one, so a sign stays readable over whatever is behind it.
         public static Material TextHalo, TextHaloDark;

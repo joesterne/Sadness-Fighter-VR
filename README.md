@@ -10,7 +10,7 @@ I've been laid off a few times. It was rough, but through therapy I found some c
 
 ## What you can do
 
-Eight short chapters, played in any order from a midnight lobby, then a sunrise rooftop to rest on:
+Nine short chapters, played in any order from a midnight lobby, then a sunrise rooftop to rest on:
 
 1. **Ocean of shame**: row toward a lighthouse, by hand or with one button.
 2. **Heavy things**: pick up five named feelings and send them off.
@@ -20,6 +20,7 @@ Eight short chapters, played in any order from a midnight lobby, then a sunrise 
 6. **The rage room**: take a bat to your old work computer.
 7. **The ambush**: name how you feel until two giant clowns shrink.
 8. **The NDA web**: cut your way out of a ring of cobwebs spun from confidentiality clauses.
+9. **The Fishbowl**: everyone is watching. Break the glass, and the giant watchers fade away.
 
 On the rooftop there is also a tower of wooden blocks to play while you rest, with real physics, by hand or with controllers.
 
@@ -48,7 +49,7 @@ To try it on a headset, turn on Developer Mode, connect it by USB and use **Afte
 
 ## More detail
 
-[README-AfterHours.md](README-AfterHours.md) is the full developer guide: every room, the menu, controls, sound, haptics, the thirteen test suites, builds, signing and the outfit add-on setup. Validation results and playtest notes are in [Documentation](Documentation/).
+[README-AfterHours.md](README-AfterHours.md) is the full developer guide: every room, the menu, controls, sound, haptics, the fourteen test suites, builds, signing and the outfit add-on setup. Validation results and playtest notes are in [Documentation](Documentation/).
 
 ## Built with
 

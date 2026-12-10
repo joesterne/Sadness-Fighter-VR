@@ -390,8 +390,21 @@ namespace AfterHours.Editor
             Aim(web.spider.position+Vector3.up*.5f);yield return Delay(.3f);Capture("NDA web-Fire");
             yield return Delay(WebRoom.BurnSeconds+.3f);
             Check(web.burned&&web.ash.activeSelf&&d.wardrobe.Has("flame-hat"),"The unlabelled button burns the spider away and earns the hat of flames");
-            Check(d.CompletedCount==8,"All eight chapters complete");Check(PlayerPrefs.GetInt("AfterHours.Progress.v1")==990,"Completion saved as all eight chapter flags");
-            Check(new[]{"jumper","cap","cardigan","true-pin","lanyard","letitout-pin","standup-pin","jacket","step-pin","scarf","orange-pin",RageRoom.PaperJamPin,"flame-hat"}.All(d.wardrobe.Has),"Playing through earns every chapter piece, the sunrise jacket, the small step pin, the kind scarf, the Paper Jam pin and the hat of flames");
+            Check(d.CompletedCount==8&&!d.wardrobe.Has("jacket"),"Eight chapters complete before the Fishbowl, and the sunrise jacket waits for the ninth");
+            yield return Visit(FishbowlRoom.Room);Capture("Fishbowl");
+            var bowl=d.fishbowl;
+            Check(bowl.hammer.held&&d.player.IsHolding(bowl.hammer)&&bowl.glass.activeSelf&&bowl.water.gameObject.activeSelf&&bowl.giants.activeSelf,"The Fishbowl opens inside the glass and the water, giants all round, the emergency hammer already in hand");
+            foreach(var w in FishbowlTesting.TurnTo(-30,48))yield return Wait(w);yield return Delay(.2f);Capture("Fishbowl-Giant");
+            foreach(var w in FishbowlTesting.Strike(0))yield return Wait(w);
+            Check(bowl.strikes==1&&bowl.cracks[0].activeSelf&&!bowl.broken,"A swing of the hammer through the glass cracks it");
+            for(int i=1;i<FishbowlRoom.Strikes;i++)foreach(var w in FishbowlTesting.Strike(FishbowlTesting.Spots[i]))yield return Wait(w);
+            Check(bowl.broken&&!bowl.glass.activeSelf&&bowl.Spilling,"The fifth strike breaks the glass and lets the water out");
+            yield return Delay(FishbowlRoom.DrainSeconds+.5f);Capture("Fishbowl-Flood");
+            yield return Delay(FishbowlRoom.Done-FishbowlRoom.DrainSeconds);
+            Check(bowl.faded&&!bowl.giants.activeSelf&&d.rooms[FishbowlRoom.Room].complete,"The water floods out, the giants fade away, and the chapter is complete");
+            Aim(d.rooms[FishbowlRoom.Room].root.transform.TransformPoint(new Vector3(0,3,8)));yield return Delay(.2f);Capture("Fishbowl-Empty");
+            Check(d.CompletedCount==9,"All nine chapters complete");Check(PlayerPrefs.GetInt("AfterHours.Progress.v1")==(990|1<<FishbowlRoom.Room),"Completion saved as all nine chapter flags");
+            Check(new[]{"jumper","cap","cardigan","true-pin","lanyard","letitout-pin","standup-pin","jacket","step-pin","scarf","orange-pin",RageRoom.PaperJamPin,"flame-hat","goldfish-pin"}.All(d.wardrobe.Has),"Playing through earns every chapter piece, the sunrise jacket, the small step pin, the kind scarf, the Paper Jam pin, the hat of flames and the goldfish pin");
             yield return Visit(5);Check(d.ending.text.Contains("more"),"Completed journey changes rooftop ending");Capture("Rooftop");
             // The rooftop is a sunrise: its own gradient sky, golden light from low in front of the player, a warm haze and a lit-up ambient, all put back on leaving.
             var rooftop=d.rooftop;

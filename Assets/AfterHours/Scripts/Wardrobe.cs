@@ -24,7 +24,7 @@ namespace AfterHours
             P("shirt","Work shirt",OutfitSlot.Top),
             P("jumper","Harbour jumper",OutfitSlot.Top,"Reach the shore in Ocean of shame"),
             P("cardigan","Warm cardigan",OutfitSlot.Top,"Finish A small spill"),
-            P("jacket","Sunrise jacket",OutfitSlot.Top,"Finish all eight chapters"),
+            P("jacket","Sunrise jacket",OutfitSlot.Top,"Finish all nine chapters"),
             P("no-hat","No hat",OutfitSlot.Head),
             P("cap","Mover's cap",OutfitSlot.Head,"Finish Heavy things"),
             P("beanie","Evening beanie",OutfitSlot.Head,"Rest on the rooftop for a little while"),
@@ -39,6 +39,7 @@ namespace AfterHours
             P("orange-pin","Orange mug pin",OutfitSlot.Pin,"Something orange is hiding in the kitchen"),
             P("standup-pin","Stood up pin",OutfitSlot.Pin,"Finish The ambush"),
             P("paperjam-pin","Paper Jam pin",OutfitSlot.Pin,"Something in the rage room jams for good"),
+            P("goldfish-pin","Goldfish pin",OutfitSlot.Pin,"Break out of The Fishbowl"),
             P("trousers","Work trousers",OutfitSlot.Legs),
             P("no-gloves","Bare hands",OutfitSlot.Hands),
             P("plain-shoes","Plain shoes",OutfitSlot.Feet),
@@ -85,7 +86,7 @@ namespace AfterHours
         }
         public static IEnumerable<string> Skus=>AddOns.Select(p=>p.sku).Concat(Bundles.Select(b=>b.sku));
         // The piece each chapter gives the first time it is finished.
-        public static string ForChapter(int room)=>room switch{1=>"jumper",2=>"cap",3=>"cardigan",4=>"true-pin",6=>"lanyard",7=>"letitout-pin",8=>"standup-pin",_=>null};
+        public static string ForChapter(int room)=>room switch{1=>"jumper",2=>"cap",3=>"cardigan",4=>"true-pin",6=>"lanyard",7=>"letitout-pin",8=>"standup-pin",10=>"goldfish-pin",_=>null};
     }
 
     [Serializable] public class WardrobeState
