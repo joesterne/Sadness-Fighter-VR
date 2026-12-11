@@ -1097,7 +1097,7 @@ def amb_fishbowl(seconds=30, fade=4):
 
 def sfx_glass_crack():
     # A hammer on thick curved glass: a hard, dull knock, then a bright splitting crack that runs off along the glass, with a little ring.
-    n = int(1.1 * SR); tt = np.arange(n) / SR
+    n = int(1.1 * SR)
     knock = thump(n, 120, 0.05) * 0.9 + bandpass(white(n), 300, 1800, 2) * decay(n, 0.03) * 0.5
     split = highpass(white(n), 2200, 2) * decay(n, 0.05) * 0.7
     run = np.zeros(n)
