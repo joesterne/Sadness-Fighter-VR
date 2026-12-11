@@ -687,7 +687,7 @@ namespace AfterHours
             var parts=new[]{m.leg[0],m.leg[1],m.torso};
             void Skirt(string id,Material legs,System.Action<Transform> skirt)
             {
-                Each(id,parts,(t,i)=>{if(i==2){skirt(t);return;}var leg=Art.Box("Leg",new Vector3(0,.47f,0),new Vector3(.12f,.86f,.14f),legs??tone,false,t,.03f);if(legs==null)Skin(leg);});
+                Each(id,parts,(t,i)=>{if(i==2){skirt(t);return;}var leg=Art.Box("Leg",new Vector3(0,.47f,0),new Vector3(.12f,.86f,.14f),legs?legs:tone,false,t,.03f);if(legs==null)Skin(leg);});
             }
             Skirt("pleated-skirt",null,t=>{Art.Shape("Pleated skirt",PrimitiveType.Cylinder,new Vector3(0,-.47f,0),new Vector3(.4f,.13f,.24f),Art.Navy,false,t);for(int k=-2;k<=2;k++)Art.Box("Pleat",new Vector3(k*.07f,-.47f,.118f),new Vector3(.012f,.25f,.01f),Art.Ink,false,t,.001f);});
             Skirt("coral-skirt",null,t=>{Art.Shape("A-line skirt",PrimitiveType.Cylinder,new Vector3(0,-.39f,0),new Vector3(.37f,.07f,.23f),Art.Coral,false,t);Art.Shape("A-line skirt hem",PrimitiveType.Cylinder,new Vector3(0,-.54f,0),new Vector3(.46f,.09f,.29f),Art.Coral,false,t);});
