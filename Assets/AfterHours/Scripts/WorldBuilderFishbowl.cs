@@ -70,7 +70,7 @@ namespace AfterHours
                 float a=(i+R()*.6f)*Mathf.PI*2/lines,length=.12f+R()*.2f;var end=new Vector3(Mathf.Cos(a),Mathf.Sin(a),0)*length;
                 Art.Line("Crack line",Vector3.zero,end,.006f,Art.White,g);
                 var mid=end*(.45f+R()*.2f);float b=a+(R()-.5f)*1.4f;
-                Art.Line("Crack line",mid,mid+new Vector3(Mathf.Cos(b),Mathf.Sin(b),0)*length*.45f,.004f,Art.White,g);
+                Art.Line("Crack line",mid,mid+new Vector3(Mathf.Cos(b),Mathf.Sin(b),0)*(length*.45f),.004f,Art.White,g);
             }
             // A ring of short chords round the point of impact, as thick glass crazes.
             for(int i=0;i<6;i++){float a=i*Mathf.PI/3+R()*.3f,b=a+Mathf.PI/3;Art.Line("Crack ring",new Vector3(Mathf.Cos(a),Mathf.Sin(a),0)*.05f,new Vector3(Mathf.Cos(b),Mathf.Sin(b),0)*.05f,.004f,Art.White,g);}
@@ -179,7 +179,7 @@ namespace AfterHours
                 go.GetComponent<MeshFilter>().sharedMesh=mesh;var r=go.GetComponent<MeshRenderer>();r.sharedMaterial=look.Key;r.shadowCastingMode=ShadowCastingMode.On;
                 merged.Add(r);solid.Add(look.Key);fading.Add(Art.Fading!=null?Art.Fading(look.Key):null);
             }
-            foreach(Transform child in group.Cast<Transform>().ToArray())if(!child.name.StartsWith("Giants - "))Object.DestroyImmediate(child.gameObject);
+            foreach(Transform child in group.Cast<Transform>().ToArray())if(!child.name.StartsWith("Giants - ",System.StringComparison.Ordinal))Object.DestroyImmediate(child.gameObject);
             room.giantParts=merged.ToArray();room.solidLooks=solid.ToArray();room.fadingLooks=fading.ToArray();
         }
         static void Fishbowl()
@@ -231,7 +231,7 @@ namespace AfterHours
             for(int k=0;k<pieces;k++)
             {
                 float a=k*360f/pieces;var way=Quaternion.Euler(0,a,0)*Vector3.forward;
-                var w=new GameObject("Bowl wall",typeof(BoxCollider));w.transform.SetParent(changing,false);w.transform.localPosition=way*ring+Vector3.up*1.2f;w.transform.localRotation=Quaternion.LookRotation(way,Vector3.up);
+                var w=new GameObject("Bowl wall",typeof(BoxCollider));w.transform.SetParent(changing,false);w.transform.SetLocalPositionAndRotation(way*ring+Vector3.up*1.2f,Quaternion.LookRotation(way,Vector3.up));
                 var box=w.GetComponent<BoxCollider>();box.size=new Vector3(2*Mathf.PI*ring/pieces*1.15f,2.4f,.1f);walls.Add(box);
             }
             room.walls=walls.ToArray();
@@ -248,7 +248,7 @@ namespace AfterHours
             var sign=Art.Box("Hammer sign",hook+Vector3.up*1.18f,new Vector3(.38f,.17f,.02f),Art.Coral,false,null,.006f);
             var toSeat=seat-hook;toSeat.y=0;sign.transform.localRotation=Quaternion.LookRotation(-toSeat.normalized,Vector3.up);
             var signText=Art.Text("Hammer sign words","IN CASE OF EMERGENCY\nBREAK GLASS",Vector3.zero,.025f,Color.white,.34f,sign.transform.parent,false);
-            signText.transform.position=sign.transform.position-sign.transform.forward*.015f;signText.transform.rotation=sign.transform.rotation;
+            signText.transform.SetPositionAndRotation(sign.transform.position-sign.transform.forward*.015f,sign.transform.rotation);
             EmergencyHammer(room,hook+Vector3.up*.3f,changing);
             // ----- The giants, all round the bowl.
             var giants=Art.Group("Giants",Vector3.zero,changing);room.giants=giants.gameObject;
@@ -267,7 +267,7 @@ namespace AfterHours
             room.shards=BlastSystem("Glass shards",changing,cube,new[]{new Color(.85f,.95f,.97f),new Color(.68f,.86f,.9f),Color.white},160,new Vector2(1.8f,2.8f),Vector2.zero,.05f,1.1f,.5f,new Vector2(.03f,.08f),fade,floor,chip:true);
             room.spray=BlastSystem("Water spray",changing,sphere,new[]{new Color(.36f,.66f,.72f),new Color(.55f,.8f,.85f),new Color(.82f,.93f,.95f)},220,new Vector2(.6f,1.2f),Vector2.zero,.05f,1f,.3f,new Vector2(.03f,.07f),fade);
             // Both are thrown from code, piece by piece round the glass, never in one burst from where the systems stand.
-            foreach(var ps in new[]{room.shards,room.spray}){var emission=ps.emission;emission.SetBursts(new ParticleSystem.Burst[0]);var main=ps.main;main.maxParticles=260;}
+            foreach(var ps in new[]{room.shards,room.spray}){var emission=ps.emission;emission.SetBursts(System.Array.Empty<ParticleSystem.Burst>());var main=ps.main;main.maxParticles=260;}
             room.crackSound=SoundBank.Get("SFX - Glass crack");room.breakSound=SoundBank.Get("SFX - Glass break");room.rushSound=SoundBank.Get("SFX - Water rush");
             room.swingSound=SoundBank.Get("SFX - Swing");room.calmSound=SoundBank.Get("SFX - Calm");
             Sound("Ambience - Fishbowl",.5f);

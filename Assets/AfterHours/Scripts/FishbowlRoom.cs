@@ -130,7 +130,7 @@ namespace AfterHours
             director.SmallStep();
             if(strikes>=Strikes){Break(point);return true;}
             var crack=strikes-1<cracks.Length?cracks[strikes-1]:null;
-            if(crack){crack.transform.position=point;crack.transform.rotation=Quaternion.LookRotation(Outward(point),Vector3.up);crack.SetActive(true);}
+            if(crack){crack.transform.SetPositionAndRotation(point,Quaternion.LookRotation(Outward(point),Vector3.up));crack.SetActive(true);}
             director.PlayAt(crackSound,point,Mathf.Clamp(.6f+speed/8f,.6f,1f));
             Count();
             director.Say(StrikeLines[Mathf.Min(strikes-1,StrikeLines.Length-1)]);
