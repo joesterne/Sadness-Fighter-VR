@@ -1082,6 +1082,62 @@ def sfx_page_turn():
     return fade_edges(normalise(reverb(x, 0.3, 0.08), -9))
 
 
+# ---------- The fishbowl ----------
+def amb_fishbowl(seconds=30, fade=4):
+    # Inside a fishbowl: a low, muffled hum of the room beyond the glass, slow soft bubbles rising past you, and the giants'
+    # voices far off and smeared, as if heard through water. Nothing in it is sudden.
+    n = int((seconds + fade) * SR)
+    hum = lowpass(brown(n), 160, 2) * 0.9 * (0.75 + 0.25 * smooth_noise(n, 0.08))
+    swell = lowpass(pink(n), 420, 2) * 0.25 * smooth_noise(n, 0.12)
+    talk = sum(voice(n) * rng.uniform(0.4, 0.8) for _ in range(4))
+    talk = lowpass(talk, 520, 2) * 0.22
+    pops = lowpass(bubbles(seconds + fade, 70, 220, 700, 1.2), 2400, 1) * 0.35
+    x = reverb(hum + swell + talk + pops, 1.6, 0.4, 1800)
+    return normalise(make_loop(x, fade), -10, rms_db=-30)
+
+def sfx_glass_crack():
+    # A hammer on thick curved glass: a hard, dull knock, then a bright splitting crack that runs off along the glass, with a little ring.
+    n = int(1.1 * SR)
+    knock = thump(n, 120, 0.05) * 0.9 + bandpass(white(n), 300, 1800, 2) * decay(n, 0.03) * 0.5
+    split = highpass(white(n), 2200, 2) * decay(n, 0.05) * 0.7
+    run = np.zeros(n)
+    for k in range(14):
+        i = int((0.012 + k * rng.uniform(0.008, 0.02)) * SR); m = int(0.01 * SR)
+        run[i:i + m] += highpass(white(m), 3000, 2)[:n - i] * decay(m, 0.003)[:n - i] * rng.uniform(0.3, 0.8) * np.exp(-k / 8)
+    ring = np.zeros(n)
+    for _ in range(4):
+        f = rng.uniform(1800, 4200); b = bell(f, 0.5) * rng.uniform(0.05, 0.12); ring[:len(b)] += b[:n]
+    x = knock + split + run + ring
+    return fade_edges(normalise(reverb(x, 0.9, 0.2, 5000), -4))
+
+def sfx_glass_break():
+    # The whole bowl giving way: a deep crack and a heavy burst, a shower of bright pieces ringing and skittering out across the floor.
+    n = int(2.6 * SR); tt = np.arange(n) / SR
+    burst = highpass(white(n), 1200, 2) * decay(n, 0.09) * 1.0 + thump(n, 70, 0.12) * 1.1
+    body = bandpass(white(n), 400, 2600, 2) * decay(n, 0.18) * 0.6
+    ring = np.zeros(n)
+    for _ in range(22):
+        f = rng.uniform(1900, 6800); i = int(rng.uniform(0.0, 0.5) * SR); b = bell(f, rng.uniform(0.2, 0.5)) * rng.uniform(0.05, 0.18)
+        ring[i:i + len(b)] += b[:n - i]
+    shards = clicks(2.6, 140, 1800, 9500, 0.95) * np.exp(-tt / 0.7) * 0.8
+    x = burst + body + ring + shards
+    return fade_edges(normalise(reverb(x, 1.2, 0.22, 6000), -3))
+
+def sfx_water_rush():
+    # The water let out: a big soft whoosh that spreads and falls away, slapping and trickling as it thins out across the floor.
+    n = int(5.0 * SR); tt = np.arange(n) / SR
+    rush = lowpass(pink(n), 1600, 2) * np.clip(tt / 0.15, 0, 1) * np.exp(-np.maximum(tt - 0.6, 0) / 1.3) * 1.0
+    hiss = bandpass(white(n), 1500, 6000, 2) * np.clip(tt / 0.1, 0, 1) * np.exp(-tt / 0.9) * 0.35
+    slaps = np.zeros(n)
+    for _ in range(26):
+        at = rng.uniform(0.1, 3.5); i = int(at * SR); m = int(0.08 * SR)
+        slaps[i:i + m] += (bandpass(white(m), 300, 2400, 2) * decay(m, 0.02))[:n - i] * rng.uniform(0.2, 0.6) * np.exp(-at / 1.6)
+    trickle = lowpass(bubbles(5.0, 120, 500, 1600, 1.0), 4000, 1) * np.clip((tt - 1.0) / 1.0, 0, 1) * np.exp(-np.maximum(tt - 2.0, 0) / 1.2) * 0.4
+    x = rush + hiss + slaps + trickle
+    x *= env_adsr(n, 0.01, 0.8, 2)
+    return fade_edges(normalise(reverb(x, 1.0, 0.25, 4000), -4))
+
+
 def main(folder):
     os.makedirs(folder, exist_ok=True)
     items = {
@@ -1110,6 +1166,7 @@ def main(folder):
         'Ambience - Records room': amb_recordsroom, 'SFX - Slash': sfx_slash, 'SFX - Web cut': sfx_web_cut, 'SFX - Web grow': sfx_web_grow, 'SFX - Fire': sfx_fire, 'SFX - Hiss': sfx_hiss,
         'SFX - Block knock': sfx_block_knock, 'SFX - Tower fall': sfx_tower_fall,
         'SFX - Page turn': sfx_page_turn,
+        'Ambience - Fishbowl': amb_fishbowl, 'SFX - Glass crack': sfx_glass_crack, 'SFX - Glass break': sfx_glass_break, 'SFX - Water rush': sfx_water_rush,
     }
     for name, make in items.items():
         x = make(); write(folder, name, x)

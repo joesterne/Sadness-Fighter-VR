@@ -1,0 +1,53 @@
+2026-12-11 16:36:47Z
+Passed
+The bowl, the water and the giants, the hammer in hand, the glass that keeps you in, cracking and breaking it, the water draining and spreading, the giants fading, the goldfish pin, walking out, coming back, TRY AGAIN.
+PASS: The game has eleven rooms, and room 10 is The Fishbowl
+PASS: The Fishbowl is the ninth chapter, broken out of in 5 strikes, and it can be reset
+PASS: The lobby has a ninth door, and counts nine rooms
+PASS: Breaking out earns the goldfish pin, a piece to earn and never to buy: one of fifteen
+PASS: The reflection can wear the goldfish pin
+PASS: The bowl has a crack for each strike before the last, a ring to keep a walking player in, and giants that can fade
+PASS: Each giant look has a see-through twin to fade with
+PASS: The glass and the water are see-through
+PASS: The ring that keeps you in is never drawn
+PASS: Walking in
+PASS: The emergency hammer is already in your hand
+PASS: The room says the hammer is in your hand
+PASS: You arrive inside the bowl
+PASS: The glass is whole and the water comes up to 1.05 m, about waist height
+PASS: Your eyes are well above the water
+PASS: The giants stand there, solid
+PASS: The giants are 9.7 m tall
+PASS: They stand all round the bowl (12 by 11 m)
+PASS: From the seat, the glass in front is 0.34 to 0.23 m from a seated hand, inside the hammer's 0.42 m
+PASS: Walking into the glass goes nowhere (0.59 m from the middle)
+PASS: Moving the hammer slowly through the glass does nothing
+PASS: A swing through the glass strikes it, and a crack shows
+PASS: The crack is on the glass, where the hammer went through
+PASS: The heading counts 1 / 5 cracked, and the chapter waits
+PASS: The room says so
+PASS: 4 strikes, 4 cracks, and the glass still holds
+PASS: Each crack is somewhere new
+PASS: The last strike breaks the glass, and nothing holds you in
+PASS: Glass and water fly out
+PASS: The water starts to spill
+PASS: The water drains from round your legs in 2.5 s
+PASS: And spreads across the floor (6.9 m out)
+PASS: You stay standing where you were: nothing moves you
+PASS: Then the giants fade (44% there)
+PASS: Fading works on copies, so the saved looks never change
+PASS: The giants are gone
+PASS: That finishes the chapter, saved as chapter 10's flag
+PASS: The heading and the lobby count it
+PASS: And earns the goldfish pin
+PASS: The spilled water stays on the floor
+PASS: With the glass gone you can walk out across the floor (4.9 m from where the bowl stood)
+PASS: Leaving puts the hammer back on its hook
+PASS: Coming back, the bowl is whole and full again
+PASS: The giants are back, solid
+PASS: The chapter stays finished, and the hammer is in hand for another go
+PASS: Two strikes before TRY AGAIN
+PASS: The button to press exists
+PASS: TRY AGAIN mends the glass, and the hammer stays in hand
+PASS: Broken out again, the chapter set back to unfinished for this check
+PASS: Leaving before the giants have gone still finishes the chapter

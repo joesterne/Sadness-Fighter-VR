@@ -84,7 +84,7 @@ namespace AfterHours.Editor
 
             // ---- RESET ROOM on the lobby doors
             var doors=D.rooms[0].root.GetComponentsInChildren<RoomResetButton>(true);
-            Check(doors.Length==8&&new[]{1,2,3,4,6,RageRoom.Room,AmbushRoom.Room,WebRoom.Room}.All(r=>doors.Count(b=>b.room==r)==1),"Each of the eight lobby doors has one RESET ROOM button for its own room ("+doors.Length+")");
+            Check(doors.Length==9&&new[]{1,2,3,4,6,RageRoom.Room,AmbushRoom.Room,WebRoom.Room,FishbowlRoom.Room}.All(r=>doors.Count(b=>b.room==r)==1),"Each of the nine lobby doors has one RESET ROOM button for its own room ("+doors.Length+")");
             Check(doors.All(b=>b.label&&b.label.text==RoomResetButton.Idle&&b.GetComponent<Interactable>()&&b.GetComponent<Interactable>().kind==ActionKind.ResetRoomAt&&b.GetComponent<Interactable>().value==b.room),"Every door button reads RESET ROOM and resets the room behind its door");
             Check(D.ambush.exitDoor&&!D.ambush.exitDoor.GetComponentInChildren<RoomResetButton>(true),"The ambush's way out back to the lobby has no reset button");
             Check(!GameDirector.CanReset(0)&&!D.ResetRoom(0),"The lobby itself is never reset");

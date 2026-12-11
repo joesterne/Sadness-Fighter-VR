@@ -1,4 +1,4 @@
-2026-11-17 17:26:24Z
+2026-12-11 16:07:39Z
 Passed
 The rowing oars, the lighthouse light, night in the ocean only, the sea sounds, the menu button that clears everything, and clean mode.
 PASS: The ocean room has oars, a lighthouse light, moving water and sea sounds
@@ -84,7 +84,7 @@ PASS: A first visit opens the guide
 PASS: The guide waits for the menu while a message shows
 PASS: During the guide's menu step, the first press still opens the menu
 PASS: Every menu button, including the new ones, is within 39 degrees of straight ahead
-PASS: The guiding signs are marked (46) and all show
+PASS: The guiding signs are marked (50) and all show
 PASS: No button label counts as a guiding sign
 PASS: CLEAN MODE switches on and is saved
 PASS: Clean mode switches off every guiding sign

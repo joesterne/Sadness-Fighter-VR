@@ -217,7 +217,16 @@ namespace AfterHours.Editor
             foreach(var t in Click(Button(ActionKind.KillItWithFire)))yield return t;yield return WebRoom.BurnSeconds+.3f;
             Check(web.burned&&D.wardrobe.Has("flame-hat"),"The NDA web: the unlabelled button burns the spider from the seat");
             Check(Moved(seat)<.05f,"The NDA web: done without leaving the seat");
-            Check(D.CompletedCount==8,"All eight chapters completed seated, without moving");
+            D.Travel(FishbowlRoom.Room);yield return 1.2f;seat=P.transform.position;var bowl=D.fishbowl;
+            Check(bowl.hammer.held,"The Fishbowl: the emergency hammer is already in your hand");
+            float glassReach=Mathf.Max(FishbowlTesting.SeatedReach(1.45f),FishbowlTesting.SeatedReach(1.85f));
+            Check(glassReach<FishbowlTesting.Hammer.head-.05f,"The Fishbowl: the glass in front is within "+glassReach.ToString("0.00")+" m of a seated hand, inside the hammer's "+FishbowlTesting.Hammer.head.ToString("0.00")+" m");
+            foreach(var t in FishbowlTesting.BreakOut())yield return t;
+            Check(bowl.broken,"The Fishbowl: short swings from the seat break the glass");
+            yield return FishbowlRoom.Done+.4f;
+            Check(bowl.faded&&D.rooms[FishbowlRoom.Room].complete,"The Fishbowl: the water drains and the giants fade without the player doing anything more");
+            Check(Moved(seat)<.05f,"The Fishbowl: done without leaving the seat, and the flood never moves you");
+            Check(D.CompletedCount==9,"All nine chapters completed seated, without moving");
 
             // The mirror: MIRROR on the desk brings a seated player to it, and every wardrobe button is in reach from there.
             D.Travel(0);yield return 1f;

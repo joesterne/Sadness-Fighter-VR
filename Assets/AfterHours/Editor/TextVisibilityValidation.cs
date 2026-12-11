@@ -105,7 +105,9 @@ namespace AfterHours.Editor
             if(m.HasProperty("_EmissionColor")&&m.IsKeywordEnabled("_EMISSION")){var e=m.GetColor("_EmissionColor");c=new Color(Mathf.Max(c.r,e.r),Mathf.Max(c.g,e.g),Mathf.Max(c.b,e.b),1);}
             return c;
         }
-        static bool IsUi(Transform t)=>(P&&t.IsChildOf(P.transform))||(D.menu&&t.IsChildOf(D.menu.transform))||(D.intro&&t.IsChildOf(D.intro.transform));
+        // What the player holds goes with the player, like the player's own hands: it is not scenery that could hide a sign.
+        static bool Held(Transform t){var g=t.GetComponentInParent<Grabbable>();return g&&g.held;}
+        static bool IsUi(Transform t)=>(P&&t.IsChildOf(P.transform))||Held(t)||(D.menu&&t.IsChildOf(D.menu.transform))||(D.intro&&t.IsChildOf(D.intro.transform));
         static void CollectSolids()
         {
             solids.Clear();

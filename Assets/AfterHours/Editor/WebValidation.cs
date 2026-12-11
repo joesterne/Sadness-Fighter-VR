@@ -55,16 +55,16 @@ namespace AfterHours.Editor
             SceneManager.LoadScene("AfterHours");yield return .8f;
             var w=W;var lobby=D.rooms[0].root;
             // ---- What the scene holds
-            Check(w&&D.rooms.Length==10&&D.rooms[WebRoom.Room].title=="The NDA web"&&w.director==D,"The game has ten rooms, and room 9 is The NDA web");
-            Check(GameDirector.Chapters.Length==8&&GameDirector.IsChapter(WebRoom.Room)&&D.rooms[WebRoom.Room].total==18&&w.webs.Length==18,"The NDA web is the eighth chapter, with eighteen webs to cut");
+            Check(w&&D.rooms.Length==11&&D.rooms[WebRoom.Room].title=="The NDA web"&&w.director==D,"The game has eleven rooms, and room 9 is The NDA web");
+            Check(GameDirector.Chapters.Length==9&&GameDirector.IsChapter(WebRoom.Room)&&D.rooms[WebRoom.Room].total==18&&w.webs.Length==18,"The NDA web is the eighth chapter, with eighteen webs to cut");
             var door=lobby.GetComponentsInChildren<Interactable>().FirstOrDefault(x=>x.kind==ActionKind.Travel&&x.value==WebRoom.Room);
-            Check(door&&D.lobbyProgress.text.Contains("0 / 8"),"The lobby has an eighth door, and counts eight rooms");
+            Check(door&&D.lobbyProgress.text.Contains("0 / 9"),"The lobby has an eighth door, and counts nine rooms");
             Check(w.webs.All(x=>x&&x.volume&&x.volume.isTrigger&&x.silk&&x.room==w)&&w.webs.Select(x=>x.index).SequenceEqual(Enumerable.Range(0,18)),"Every web has a trigger to cut and silk to show, so pointers and teleports pass through it");
             Check(w.webs.All(x=>x.silk.GetComponent<Renderer>().sharedMaterial.renderQueue>=3000),"The silk is see-through");
             var fire=Find(ActionKind.KillItWithFire);
             Check(fire&&fire.transform.parent.GetComponentsInChildren<TMP_Text>(true).Length==0&&string.IsNullOrEmpty(fire.prompt),"The button on the wall has no label at all");
             var hat=Outfits.Get("flame-hat");
-            Check(hat.id=="flame-hat"&&hat.slot==OutfitSlot.Head&&Outfits.Earned(hat)&&!hat.IsAddOn&&!string.IsNullOrEmpty(hat.hint)&&Outfits.Earnable==14,"The hat of flames is a hat to earn, never to buy: one of fourteen pieces");
+            Check(hat.id=="flame-hat"&&hat.slot==OutfitSlot.Head&&Outfits.Earned(hat)&&!hat.IsAddOn&&!string.IsNullOrEmpty(hat.hint)&&Outfits.Earnable==15,"The hat of flames is a hat to earn, never to buy: one of fifteen pieces");
             Check(D.wardrobe.avatar.looks.Any(l=>l.id=="flame-hat"&&l.group.GetComponentsInChildren<Flicker>(true).Length>=9),"The reflection can wear the hat of flames, its flames flickering");
 
             // ---- Arriving
@@ -116,7 +116,7 @@ namespace AfterHours.Editor
             foreach(var t in WebTesting.ClearAll())yield return t;
             Check(w.Cleared==18&&w.beaten,"Every web cut before any grew back ("+(Time.time-started).ToString("0.0")+" s)");
             Check(D.rooms[WebRoom.Room].complete&&D.CompletedCount==1&&PlayerPrefs.GetInt("AfterHours.Progress.v1")==(1<<WebRoom.Room),"That finishes the chapter, saved as chapter 9's flag");
-            Check(D.rooms[WebRoom.Room].progress.text.Contains("BREATHE")&&D.lobbyProgress.text.Contains("1 / 8"),"The heading and the lobby count it");
+            Check(D.rooms[WebRoom.Room].progress.text.Contains("BREATHE")&&D.lobbyProgress.text.Contains("1 / 9"),"The heading and the lobby count it");
             yield return WebRoom.RegrowAfter+1;
             Check(w.Cleared==18,"Once cleared, the webs stay gone");
 
