@@ -1,13 +1,13 @@
-2026-11-17 17:33:12Z
+2026-12-11 15:01:12Z
 Passed
 The ring of webs and the machete in hand, cutting, the webs growing back, clearing them all, the spider and the unlabelled button that burns it, the hat of flames, coming back, TRY AGAIN.
-PASS: The game has ten rooms, and room 9 is The NDA web
+PASS: The game has eleven rooms, and room 9 is The NDA web
 PASS: The NDA web is the eighth chapter, with eighteen webs to cut
-PASS: The lobby has an eighth door, and counts eight rooms
+PASS: The lobby has an eighth door, and counts nine rooms
 PASS: Every web has a trigger to cut and silk to show, so pointers and teleports pass through it
 PASS: The silk is see-through
 PASS: The button on the wall has no label at all
-PASS: The hat of flames is a hat to earn, never to buy: one of fourteen pieces
+PASS: The hat of flames is a hat to earn, never to buy: one of fifteen pieces
 PASS: The reflection can wear the hat of flames, its flames flickering
 PASS: Walking in
 PASS: The machete is already in your hand

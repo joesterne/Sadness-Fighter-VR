@@ -1,8 +1,8 @@
-2026-11-17 17:43:47Z
+2026-12-11 15:02:38Z
 Passed
 Room resets: RESET ROOM on every lobby door (asks first), the menu binder's pages and arrows, and page 2's room ticks, ALL ROOMS and RESET TICKED ROOMS.
 PASS: The checks start in the lobby
-PASS: Each of the eight lobby doors has one RESET ROOM button for its own room (8)
+PASS: Each of the nine lobby doors has one RESET ROOM button for its own room (9)
 PASS: Every door button reads RESET ROOM and resets the room behind its door
 PASS: The ambush's way out back to the lobby has no reset button
 PASS: The lobby itself is never reset
@@ -27,7 +27,7 @@ PASS: Every button on page 1 and the arrow are within 39 degrees of straight ahe
 PASS: The button to press exists
 PASS: The > arrow turns to page 2, which ends up lying flat
 PASS: On page 2 only the < arrow shows
-PASS: Every button on page 2 is within 38 degrees of straight ahead (13 buttons)
+PASS: Every button on page 2 is within 41 degrees of straight ahead (14 buttons)
 PASS: Page 2 lists every room, the rooftop too, each starting as KEEP AS IS
 PASS: Page 2 has ALL ROOMS and RESET TICKED ROOMS
 PASS: The button to press exists
@@ -55,4 +55,4 @@ PASS: The button to press exists
 PASS: The button to press exists
 PASS: Closed and opened again, the menu is back on page 1 with nothing ticked
 PASS: Resetting the room you are standing in works there and then
-INFO: Rooms reset during the run: 13
+INFO: Rooms reset during the run: 14

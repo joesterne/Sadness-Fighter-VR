@@ -1,4 +1,4 @@
-2026-11-17 17:23:27Z
+2026-12-11 14:51:00Z
 Passed
 The airplane-seat test: the first-visit guide, then every chapter completed from its arrival point using only pointer presses and the menu key. The player never moves.
 PASS: A first visit opens the guide with its content note
@@ -122,7 +122,12 @@ PASS: The NDA web: the unlabelled button can be pointed at from the seat, throug
 PASS: The NDA web: short chops from the seat clear every web before any grows back
 PASS: The NDA web: the unlabelled button burns the spider from the seat
 PASS: The NDA web: done without leaving the seat
-PASS: All eight chapters completed seated, without moving
+PASS: The Fishbowl: the emergency hammer is already in your hand
+PASS: The Fishbowl: the glass in front is within 0.34 m of a seated hand, inside the hammer's 0.42 m
+PASS: The Fishbowl: short swings from the seat break the glass
+PASS: The Fishbowl: the water drains and the giants fade without the player doing anything more
+PASS: The Fishbowl: done without leaving the seat, and the flood never moves you
+PASS: All nine chapters completed seated, without moving
 PASS: Mirror: MIRROR on the desk brings you to the glass, facing it
 PASS: Mirror: your reflection appears
 PASS: Mirror: all 22 wardrobe buttons can be pointed at from the mirror spot

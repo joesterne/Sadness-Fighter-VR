@@ -1,4 +1,4 @@
-2026-11-17 17:31:50Z
+2026-12-11 14:59:49Z
 Passed
 Outfit add-ons against the editor's test store: catalog, trying on, BUY, a bundle, an offline reload and a refund.
 PASS: Every outfit slot has a free starter piece, so nothing needs buying
@@ -7,7 +7,7 @@ PASS: Every add-on has its own SKU, named after its id (23 add-ons)
 PASS: Several add-ons each for tops, hats, trousers and skirts, gloves and shoes
 PASS: Every piece but the bare ones is built on the reflection
 PASS: Trousers, skirts and gloves are built on both legs or both hands
-PASS: Add-ons are not among the fourteen pieces to earn
+PASS: Add-ons are not among the fifteen pieces to earn
 PASS: In the editor the shop starts against the test store
 PASS: The catalog lists every add-on with a price
 PASS: A new player owns no add-ons
