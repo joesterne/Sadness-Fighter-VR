@@ -1,4 +1,4 @@
-2026-12-11 14:59:49Z
+2026-12-13 17:54:46Z
 Passed
 Outfit add-ons against the editor's test store: catalog, trying on, BUY, a bundle, an offline reload and a refund.
 PASS: Every outfit slot has a free starter piece, so nothing needs buying
