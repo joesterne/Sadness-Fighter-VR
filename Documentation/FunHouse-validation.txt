@@ -1,4 +1,4 @@
-2026-12-13 17:39:43Z
+2026-12-13 18:42:11Z
 Passed
 The door in the lobby floor, the fun house under it (the lobby mirrored, every colour inverted, its signs following the lobby's), nothing working there but the hatch back up, choosing and stepping onto the hatch both ways.
 PASS: The game has twelve rooms, and room 11 is The fun house
