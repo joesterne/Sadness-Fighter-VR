@@ -1,0 +1,39 @@
+2026-12-13 17:39:43Z
+Passed
+The door in the lobby floor, the fun house under it (the lobby mirrored, every colour inverted, its signs following the lobby's), nothing working there but the hatch back up, choosing and stepping onto the hatch both ways.
+PASS: The game has twelve rooms, and room 11 is The fun house
+PASS: It is no chapter and has nothing to reset: the lobby still counts nine rooms
+PASS: It keeps the lobby's theme
+PASS: The lobby has a door in the floor to the fun house
+PASS: It lies in the floor (6 cm proud of it)
+PASS: It reads THE FUN HOUSE, face up, the right way round from the arrival end
+PASS: Stepping onto it drops you through
+PASS: No straight walk from the arrival point to any of the 10 ENTER signs crosses it
+PASS: You arrive where you would stand in the lobby
+PASS: All 9 doors stand where their mirror image would, turned the other way
+PASS: The mirror is in the right-hand wall down here
+PASS: So is the door in the floor
+PASS: Every surface down here (10 looks) is its lobby colour turned inside out
+PASS: The pale floor is dark and the dark walls are pale
+PASS: Its 109 signs are in inverted colours
+PASS: The hatch down here is not one of the signs that copy the lobby
+PASS: Nothing down here works except the hatch, which goes back up
+PASS: Its hatch reads BACK UP  /  THE LOBBY
+PASS: The reflection, the wardrobe, the first-visit guide and the reset buttons stay upstairs
+PASS: Its floor can be teleported across
+PASS: It has one sound of its own
+PASS: And it is the fun house's ambience
+PASS: The button to press exists
+PASS: Pointing at the hatch and choosing it goes down into the fun house
+PASS: The fun house is the only room showing
+PASS: You arrive at the fun house's arrival point
+PASS: The room says where you are
+PASS: Its progress sign says what the lobby's does, colours inverted
+PASS: So does every other sign
+PASS: Walking onto the hatch down there goes back up to the lobby
+PASS: Walking onto the door in the lobby floor drops you through
+PASS: The signs follow the lobby's as they change
+PASS: The button to press exists
+PASS: Choosing the hatch down there goes back up too
+PASS: The menu has no TRY AGAIN down there
+PASS: And LOBBY leaves it
