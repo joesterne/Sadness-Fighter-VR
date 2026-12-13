@@ -139,7 +139,7 @@ namespace AfterHours
             Set(dark,"DARK OPENING\n"+(director.darkOpening?"ON":"OFF"));
             Set(music,"MUSIC\n"+(director.music&&director.music.on?"ON":"OFF"));
             if(resetToggles!=null&&director.rooms!=null)for(int r=0;r<resetToggles.Length&&r<director.rooms.Length;r++)
-                Set(resetToggles[r],director.rooms[r].title.ToUpperInvariant()+"\n"+Tick(ticked.Contains(r)));
+                if(resetToggles[r]&&director.rooms[r]!=null)Set(resetToggles[r],director.rooms[r].title.ToUpperInvariant()+"\n"+Tick(ticked.Contains(r)));
             Set(resetAll,"ALL ROOMS\n"+Tick(AllTicked));
         }
         static void Set(TextMeshPro label,string text){if(label)label.text=text;}

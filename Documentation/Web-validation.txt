@@ -1,7 +1,7 @@
-2026-12-11 15:01:12Z
+2026-12-13 17:56:07Z
 Passed
 The ring of webs and the machete in hand, cutting, the webs growing back, clearing them all, the spider and the unlabelled button that burns it, the hat of flames, coming back, TRY AGAIN.
-PASS: The game has eleven rooms, and room 9 is The NDA web
+PASS: The game has twelve rooms, and room 9 is The NDA web
 PASS: The NDA web is the eighth chapter, with eighteen webs to cut
 PASS: The lobby has an eighth door, and counts nine rooms
 PASS: Every web has a trigger to cut and silk to show, so pointers and teleports pass through it
@@ -15,7 +15,7 @@ PASS: All eighteen webs are whole
 PASS: The room says the machete is in your hand
 PASS: The webs circle the seat at arm's reach (0.72 to 0.72 m, 0.62 to 1.95 m up)
 PASS: They wrap round from well behind one shoulder to well behind the other (-120 to 120 degrees)
-PASS: The spider is the size of a person (1.45 m tall, 3.3 m across)
+PASS: The spider is the size of a person (1.46 m tall, 3.3 m across)
 PASS: It sits in the far corner, 6.5 m from the seat
 PASS: Eight eyes, glowing red
 PASS: Eight legs, and no ash yet

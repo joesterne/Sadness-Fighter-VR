@@ -11,7 +11,7 @@ namespace AfterHours
         static Color ivory=new Color(.92f,.91f,.85f), muted=new Color(.61f,.76f,.77f), dark=new Color(.08f,.15f,.2f);
         public static void Build(GameDirector director)
         {
-            d=director;d.rooms=new MindRoom[11];backings.Clear();fits.Clear();
+            d=director;d.rooms=new MindRoom[12];backings.Clear();fits.Clear();
             NewRoom(0,"The lobby",Vector3.zero,new Vector3(0,.05f,-4));Hub();
             NewRoom(1,"Ocean of shame",new Vector3(80,0,0),new Vector3(0,.3f,-1));Ocean();
             NewRoom(2,"Heavy things",new Vector3(160,0,0),new Vector3(0,.04f,-2.4f));Warehouse();
@@ -26,9 +26,11 @@ namespace AfterHours
             Menu();BackgroundMusic();
             FitPlates();
             // Signs that only guide or reassure can be switched off together (clean mode). Labels on buttons, doors and objects stay.
-            foreach(var room in d.rooms)foreach(var t in room.root.GetComponentsInChildren<TextMeshPro>(true))if(GuidanceNames.Contains(t.name)&&!t.GetComponent<Guidance>())t.gameObject.AddComponent<Guidance>();
+            foreach(var room in d.rooms.Where(r=>r!=null))foreach(var t in room.root.GetComponentsInChildren<TextMeshPro>(true))if(GuidanceNames.Contains(t.name)&&!t.GetComponent<Guidance>())t.gameObject.AddComponent<Guidance>();
             // A plate behind a guidance sign is part of that guidance, so clean mode removes both.
             foreach(var (room,text,plate) in backings)foreach(var g in d.rooms[room].root.GetComponentsInChildren<Guidance>(true))if(g.name==text){var all=new List<GameObject>(g.backing??new GameObject[0]){plate};g.backing=all.ToArray();}
+            // The fun house is the finished lobby turned round, so it is made last, from the lobby as it now stands.
+            FunHouse();
             for(int i=0;i<d.rooms.Length;i++)d.rooms[i].root.SetActive(i==0);
         }
         static readonly List<(int room,string text,GameObject plate)> backings=new List<(int,string,GameObject)>();
@@ -283,6 +285,8 @@ namespace AfterHours
             music.byRoom[1]=tide;music.byRoom[3]=lanterns;music.byRoom[4]=night;music.byRoom[RageRoom.Room]=SoundBank.Get("Music - Overtime");music.afterRage=tide;music.byRoom[AmbushRoom.Room]=night;
             // The Fishbowl is all water: Slow tide, like the ocean.
             music.byRoom[FishbowlRoom.Room]=tide;
+            // The fun house is the lobby turned round, so it keeps the lobby's theme.
+            music.themeRooms=new[]{0,5,FunHouseRoom.Room};
         }
         // A sign that says one thing to a player using hands and another to a player using controllers, and follows them if they switch.
         static TextMeshPro Words(TextMeshPro text,string hands,string controllers)
@@ -374,6 +378,8 @@ namespace AfterHours
             Door("08","The NDA\nweb","Cut through what\nyou could not say.",new Vector3(4.3f,0,-4.92f),180,Art.Coral,WebRoom.Room);
             // Door 09 mirrors it on the other side of the entrance, to the left behind the arrival point.
             Door("09","The\nFishbowl","Everyone is watching.\nBreak the glass.",new Vector3(-4.3f,0,-4.92f),180,Art.Teal,FishbowlRoom.Room);
+            // And a door in the floor: the fun house, the lobby the other way round (see WorldBuilderFunHouse).
+            Trapdoor(FunHouseRoom.Room,"THE FUN HOUSE");
             // A detailed, polished memory occupies the end of each side of the lobby.
             MemoryOffice(new Vector3(-4.6f,0,12));MemoryOffice(new Vector3(4.6f,0,12));
             Art.Box("Reception console",new Vector3(0,.62f,-.3f),new Vector3(4f,1.24f,.65f),Art.Navy);

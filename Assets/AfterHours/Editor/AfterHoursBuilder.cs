@@ -58,7 +58,7 @@ namespace AfterHours.Editor
             // Reopen from disk so the editor shows exactly what ships. Meshes rewritten in place during the build can otherwise draw stale data in the editor.
             EditorSceneManager.OpenScene(ScenePath,OpenSceneMode.Single);var saved=Object.FindAnyObjectByType<GameDirector>();if(saved)Selection.activeGameObject=saved.gameObject;
             if(SceneView.lastActiveSceneView)SceneView.lastActiveSceneView.LookAt(new Vector3(0,1.8f,3),Quaternion.Euler(12,0,0),13);
-            Debug.Log("After Hours: scene authored, eleven rooms (the lobby, nine chapters and the rooftop), hands/controllers, Quest build settings ready.");
+            Debug.Log("After Hours: scene authored, twelve rooms (the lobby, nine chapters, the rooftop and the fun house), hands/controllers, Quest build settings ready.");
         }
         static Material Mat(string name,Color color,float metallic=0,float smoothness=.15f,Texture texture=null)
         {
@@ -98,6 +98,21 @@ namespace AfterHours.Editor
             m.shader=solid.shader;m.CopyPropertiesFromMaterial(solid);m.shaderKeywords=solid.shaderKeywords;
             m.SetFloat("_Surface",1);m.SetFloat("_Blend",0);m.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);m.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);m.SetFloat("_ZWrite",0);
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");m.renderQueue=3000;m.SetOverrideTag("RenderType","Transparent");m.enableInstancing=true;EditorUtility.SetDirty(m);return m;
+        }
+        // The fun house's twin of a look, saved next to it ("43 Inverted - ..."): the same material with its colour turned inside out
+        // (1 - each channel; alpha kept, so glass stays see-through). A look that glows keeps a soft glow in its new colour.
+        static Material InvertedCopy(Material look)
+        {
+            if(!look)return null;
+            string path=Folder+"43 Inverted - "+look.name+".mat";var m=AssetDatabase.LoadAssetAtPath<Material>(path);
+            if(!m){m=new Material(look);AssetDatabase.CreateAsset(m,path);}
+            m.shader=look.shader;m.CopyPropertiesFromMaterial(look);m.shaderKeywords=look.shaderKeywords;m.renderQueue=look.renderQueue;
+            var colour=look.HasProperty("_BaseColor")?look.GetColor("_BaseColor"):look.HasProperty("_Color")?look.GetColor("_Color"):Color.white;
+            var inverted=FunHouseRoom.Invert(colour);
+            if(m.HasProperty("_BaseColor"))m.SetColor("_BaseColor",inverted);
+            if(m.HasProperty("_Color"))m.SetColor("_Color",inverted);
+            if(m.HasProperty("_EmissionColor")&&look.IsKeywordEnabled("_EMISSION"))m.SetColor("_EmissionColor",new Color(inverted.r,inverted.g,inverted.b,1)*.24f);
+            m.enableInstancing=true;EditorUtility.SetDirty(m);return m;
         }
         // Flat, unlit white that takes the colour of each particle that is drawn with it (the confetti). Opaque and two-sided.
         static Material Tint(string name)
@@ -169,7 +184,7 @@ namespace AfterHours.Editor
             Art.BowlGlass=Fade("39 Fishbowl glass",Hex("#CFEAEE"),.14f);Art.BowlRim=Fade("39a Fishbowl rim",Hex("#F2FBFC"),.45f);
             Art.BowlWater=Fade("40 Fishbowl water",Hex("#3F9DAE"),.3f);Art.Puddle=Fade("40a Spilled water",Hex("#6FB8C4"),.5f);
             Art.Gravel=Mat("41 Aquarium gravel",Hex("#C7A27C"),0,.2f);
-            Art.Fading=FadingCopy;
+            Art.Fading=FadingCopy;Art.Inverted=InvertedCopy;
             Art.Font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
             if(!Art.Font)Art.Font=TMP_Settings.defaultFontAsset;
             // Lettering with an outline: light text gets a deep-blue one, dark text an ivory one, so a sign stays readable over whatever is behind it.
