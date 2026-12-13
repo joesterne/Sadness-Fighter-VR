@@ -1138,6 +1138,41 @@ def sfx_water_rush():
     return fade_edges(normalise(reverb(x, 1.0, 0.25, 4000), -4))
 
 
+# ---------- The fun house ----------
+def amb_funhouse(seconds=30, fade=4):
+    # The lobby's room tone, played backwards, with what makes the fun house a fun house laid quietly over it: a soft, slightly
+    # detuned organ chord that sways in pitch like a warped record, and now and then a bell played backwards, swelling up out of
+    # nothing and stopping short. Gentle and a little odd, never sudden.
+    n = int((seconds + fade) * SR); tt = np.arange(n) / SR
+    tone = (lowpass(brown(n), 220, 2) * 0.9 + lowpass(pink(n), 1800, 1) * 0.12)[::-1]
+    sway = 1 + 0.004 * np.sin(2 * np.pi * 0.11 * tt) + 0.0025 * (smooth_noise(n, 0.3) - 0.5)
+    organ = np.zeros(n)
+    for name, octave in [('F', 3), ('A', 3), ('C', 4), ('E', 4)]:
+        f = hz(name, octave); phase = np.cumsum(f * sway) / SR * 2 * np.pi
+        organ += np.sin(phase) + 0.4 * np.sin(2 * phase + 1.3) + 0.15 * np.sin(3 * phase + 0.4)
+    organ = lowpass(organ, 1500, 2) * 0.05 * (0.7 + 0.3 * smooth_noise(n, 0.07))
+    swells = np.zeros(n)
+    for _ in range(7):
+        f = hz(['F', 'A', 'C', 'E', 'G'][rng.integers(5)], 5); b = bell(f, 2.6)[::-1] * rng.uniform(0.04, 0.08)
+        i = int(rng.uniform(0.5, seconds + fade - 3) * SR); swells[i:i + len(b)] += b[:n - i]
+    x = reverb(tone + organ + swells, 1.6, 0.35, 3000)
+    return normalise(make_loop(x, fade), -10, rms_db=-32)
+
+def sfx_trapdoor():
+    # Dropping through the door in the floor: a short wooden creak of the hinges, a soft rush of air on the way down, and a light,
+    # padded landing. Quiet enough to play as the room changes.
+    n = int(1.6 * SR); tt = np.arange(n) / SR
+    creak = np.zeros(n); m = int(0.35 * SR); ct = np.arange(m) / SR
+    pitch = 180 + 70 * ct / 0.35 + 18 * np.sin(2 * np.pi * 23 * ct)
+    pulses = (np.sin(2 * np.pi * np.cumsum(pitch) / SR) > 0.6).astype(float)
+    creak[:m] = bandpass(pulses * (0.6 + 0.4 * white(m) * 0.2), 300, 2400, 2) * env_adsr(m, 0.03, 0.12) * 0.5
+    air = bandpass(white(n), 400, 2600, 2) * np.exp(-((tt - 0.55) / 0.22) ** 2) * 0.35
+    land = np.zeros(n); i = int(0.95 * SR); k = n - i
+    land[i:] = (thump(k, 75, 0.09) * 0.9 + lowpass(white(k), 900, 2) * decay(k, 0.04) * 0.4)
+    x = creak + air + land
+    return fade_edges(normalise(reverb(x, 0.8, 0.2, 3500), -5))
+
+
 def main(folder):
     os.makedirs(folder, exist_ok=True)
     items = {
@@ -1167,6 +1202,7 @@ def main(folder):
         'SFX - Block knock': sfx_block_knock, 'SFX - Tower fall': sfx_tower_fall,
         'SFX - Page turn': sfx_page_turn,
         'Ambience - Fishbowl': amb_fishbowl, 'SFX - Glass crack': sfx_glass_crack, 'SFX - Glass break': sfx_glass_break, 'SFX - Water rush': sfx_water_rush,
+        'Ambience - Fun house': amb_funhouse, 'SFX - Trapdoor': sfx_trapdoor,
     }
     for name, make in items.items():
         x = make(); write(folder, name, x)

@@ -32,6 +32,7 @@ namespace AfterHours
         public AmbushRoom ambush;
         public WebRoom web;
         public FishbowlRoom fishbowl;
+        public FunHouseRoom funHouse;
         public RooftopRoom rooftop;
         public ArchiveRoom archive;
         public Wardrobe wardrobe;
@@ -43,7 +44,7 @@ namespace AfterHours
         public AudioClip select, grab, send, place, menuOpen, menuClose, teleport, turn, row, spill, pour, shred, unlock;
         // The menu's binder: a paper page turned over its rings.
         public AudioClip pageTurn;
-        // The nine chapters. The lobby is 0 and the rooftop, open from the start, is 5.
+        // The nine chapters. The lobby is 0 and the rooftop, open from the start, is 5. The fun house (11), under the lobby floor, is no chapter either.
         public static readonly int[] Chapters={1,2,3,4,6,7,8,9,10};
         public static bool IsChapter(int room)=>Array.IndexOf(Chapters,room)>=0;
         // Rooms that can be put back the way they started: the nine chapters and the rooftop. Not the lobby, whose mirror and wardrobe hold no room state.
@@ -162,10 +163,11 @@ namespace AfterHours
             if(room==AmbushRoom.Room&&ambush)ambush.OnArrive();
             if(room==WebRoom.Room&&web)web.OnArrive();
             if(room==FishbowlRoom.Room&&fishbowl)fishbowl.OnArrive();
+            if(room==FunHouseRoom.Room&&funHouse)funHouse.OnArrive();
             yield return player.Fade(0,.35f,true);player.busy=false;
             Autosave(true);
-            string[] messages={"Your progress is saved. Continue when you want to, or stop here for today.","Hold either oar and push it forward through the water, then draw it back. Or press ROW. The horizon will wait.","These feelings can travel with you. "+Wording.Pick("Pinch","Squeeze the trigger on")+" a box to pick it up. Point at the truck and let go, or throw it. Five boxes.","Pick up a cup, point at the spout and let go. Then try BREW. You can ask for help at any point. The menu can hide the watching crowd.","Sort six notes into FACT, FEAR, and STILL TRUE: pick one up, point at its tray and let go. A thought does not have to become a verdict.","Stay as long as you like. Your next chapter does not need a title yet.","Pick up an old résumé, point at the shredder and let go, or throw it. When they are gone, keep one true line.","Point at the bat and "+Wording.Pick("pinch","squeeze the trigger")+" to pick it up. It stays in your hand. Swing at the old computer: short swings count, and nothing here can be hurt. Breaking things unlocks more tools on the wall.","","",""};
-            if(room==AmbushRoom.Room&&ambush)ambush.Announce();else if(room==WebRoom.Room&&web)Say(web.Line());else if(room==FishbowlRoom.Room&&fishbowl)Say(fishbowl.Line());else Say(messages[room]);
+            string[] messages={"Your progress is saved. Continue when you want to, or stop here for today.","Hold either oar and push it forward through the water, then draw it back. Or press ROW. The horizon will wait.","These feelings can travel with you. "+Wording.Pick("Pinch","Squeeze the trigger on")+" a box to pick it up. Point at the truck and let go, or throw it. Five boxes.","Pick up a cup, point at the spout and let go. Then try BREW. You can ask for help at any point. The menu can hide the watching crowd.","Sort six notes into FACT, FEAR, and STILL TRUE: pick one up, point at its tray and let go. A thought does not have to become a verdict.","Stay as long as you like. Your next chapter does not need a title yet.","Pick up an old résumé, point at the shredder and let go, or throw it. When they are gone, keep one true line.","Point at the bat and "+Wording.Pick("pinch","squeeze the trigger")+" to pick it up. It stays in your hand. Swing at the old computer: short swings count, and nothing here can be hurt. Breaking things unlocks more tools on the wall.","","","",""};
+            if(room==AmbushRoom.Room&&ambush)ambush.Announce();else if(room==WebRoom.Room&&web)Say(web.Line());else if(room==FishbowlRoom.Room&&fishbowl)Say(fishbowl.Line());else if(room==FunHouseRoom.Room&&funHouse)Say(funHouse.Line());else Say(messages[room]);
         }
         public void Say(string text){if(player)player.ShowHint(text,9);lastSay=Time.time;}
         public void AcceptItem(int room,string label,string message=null)

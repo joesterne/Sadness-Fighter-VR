@@ -97,7 +97,7 @@ namespace AfterHours.Editor
             D.darkOpening=true;D.gentleAmbush=false;
             var a=A;var lobby=D.rooms[0].root;
             // ---- What the scene holds
-            Check(a&&D.rooms.Length==11&&D.rooms[AmbushRoom.Room].title=="The ambush"&&a.director==D,"The game has eleven rooms, and room 8 is The ambush");
+            Check(a&&D.rooms.Length==12&&D.rooms[AmbushRoom.Room].title=="The ambush"&&a.director==D,"The game has twelve rooms, and room 8 is The ambush");
             Check(GameDirector.Chapters.Length==9&&GameDirector.IsChapter(AmbushRoom.Room)&&D.rooms[AmbushRoom.Room].total==AmbushRoom.Feelings,"The ambush is the seventh chapter, with six feelings to name");
             Check(a.clowns.Length==2&&a.clowns.All(c=>c.root&&c.nose&&c.aim&&c.balloons.Length==3&&c.balloons.All(b=>b)&&c.propeller&&c.bowtie),"Two clowns, each with a nose, three balloons, a chest to aim at, a propeller beanie and a bowtie");
             Check(a.papers.Length==6&&a.cardPlates.Length==6&&a.cardLabels.Length==6&&a.cardOpen&&a.cardNamed&&a.chair&&a.board&&a.standUpButton&&a.exitDoor&&a.warmThings.Length==3&&a.puff&&a.balloonBits&&a.changing,"Six papers, six feeling cards, a chair, the screen, the stand-up button, the way out, warm lights and two particle systems");

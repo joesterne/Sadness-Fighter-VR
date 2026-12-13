@@ -56,7 +56,7 @@ namespace AfterHours.Editor
             SceneManager.LoadScene("AfterHours");yield return .8f;
             var f=F;var lobby=D.rooms[0].root;
             // ---- What the scene holds
-            Check(f&&D.rooms.Length==11&&Room.title=="The Fishbowl"&&f.director==D,"The game has eleven rooms, and room 10 is The Fishbowl");
+            Check(f&&D.rooms.Length==12&&Room.title=="The Fishbowl"&&f.director==D,"The game has twelve rooms, and room 10 is The Fishbowl");
             Check(GameDirector.Chapters.Length==9&&GameDirector.IsChapter(FishbowlRoom.Room)&&GameDirector.CanReset(FishbowlRoom.Room)&&Room.total==FishbowlRoom.Strikes,"The Fishbowl is the ninth chapter, broken out of in "+FishbowlRoom.Strikes+" strikes, and it can be reset");
             var door=lobby.GetComponentsInChildren<Interactable>().FirstOrDefault(x=>x.kind==ActionKind.Travel&&x.value==FishbowlRoom.Room);
             Check(door&&D.lobbyProgress.text.Contains("0 / 9"),"The lobby has a ninth door, and counts nine rooms");
