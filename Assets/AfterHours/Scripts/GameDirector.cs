@@ -37,8 +37,16 @@ namespace AfterHours
         public ArchiveRoom archive;
         public Wardrobe wardrobe;
         public Music music;
-        // Outfit add-ons from the store. Started at launch, so the store's ownership check runs in the first seconds.
+        // Add-ons from the store (outfits, room packs, bundles). Started at launch, so the store's ownership check runs in the first seconds.
         [NonSerialized] public AddOnShop shop;
+        // The room packs this headset owns (RoomPacks), and the stands that sell them.
+        [NonSerialized] public RoomAccess access=new RoomAccess();
+        RoomPackStand[] stands=Array.Empty<RoomPackStand>();
+        // TRY at a room pack's stand: the room being looked around (-1 for none) and the seconds left. Nothing done in it is kept.
+        [NonSerialized] public int previewRoom=-1;
+        [NonSerialized] public float previewLeft;
+        public bool InPreview=>previewRoom>=0&&currentRoom==previewRoom;
+        float lockedSay=-10;
         public TextMeshPro mirrorLabel;
         public Transform mirrorSpot;
         public AudioClip select, grab, send, place, menuOpen, menuClose, teleport, turn, row, spill, pour, shred, unlock;
@@ -63,6 +71,8 @@ namespace AfterHours
         public Grabbable[] GrabbablesOf(int room)=>grabbables!=null&&room>=0&&room<grabbables.Length?grabbables[room]:System.Array.Empty<Grabbable>();
         public int lastRoom;
         bool ready;
+        // Set when room ownership changes, so Update rechecks access once the player isn't busy.
+        bool recheckAccess;
         [NonSerialized] public bool saveEnabled=true;
         public int currentRoom;
         public bool gentleAudience;
@@ -82,7 +92,10 @@ namespace AfterHours
             targets=new SendTarget[rooms.Length][];grabbables=new Grabbable[rooms.Length][];guidance=new Guidance[rooms.Length][];
             for(int i=0;i<rooms.Length;i++){targets[i]=rooms[i].root.GetComponentsInChildren<SendTarget>(true);grabbables[i]=rooms[i].root.GetComponentsInChildren<Grabbable>(true);guidance[i]=rooms[i].root.GetComponentsInChildren<Guidance>(true);}
             if(wardrobe)wardrobe.Load();
-            shop=new AddOnShop(AddOnShop.ForThisDevice(),this);shop.Changed+=()=>{if(wardrobe)wardrobe.Refresh();};_=shop.Begin();
+            access.Load();access.Changed+=OnRoomsChanged;
+            stands=rooms[0].root.GetComponentsInChildren<RoomPackStand>(true);
+            shop=new AddOnShop(AddOnShop.ForThisDevice(),this);shop.Changed+=()=>{if(wardrobe)wardrobe.Refresh();RefreshStands();};_=shop.Begin();
+            RefreshStands();
         }
         public void PlayUi(AudioClip clip,float volume){if(audioSource&&clip)audioSource.PlayOneShot(clip,volume);}
         public void PlayAt(AudioClip clip,Vector3 position,float volume){if(clip)AudioSource.PlayClipAtPoint(clip,position,volume);}
@@ -102,6 +115,10 @@ namespace AfterHours
         {
             // Resting on the rooftop for a little while earns the evening beanie.
             if(currentRoom==5&&!player.busy){restTime+=Time.deltaTime;if(restTime>=RestForBeanie)Earn("beanie");}else restTime=0;
+            // TRY's time runs while the player is in the room, and then the lobby fades back in.
+            if(InPreview&&!player.busy){previewLeft-=Time.deltaTime;if(previewLeft<=0)Travel(0);}
+            // A refund that came in while the player was busy (fading between rooms, mid-teleport) is acted on once they're free.
+            if(recheckAccess&&!player.busy){recheckAccess=false;if(currentRoom!=0&&!CanEnter(currentRoom))Travel(0);}
             // The quiet timer. Nothing is written unless something changed since the last save, so it never causes a hitch.
             if(ready&&saveEnabled){autosaveClock+=Time.deltaTime;if(autosaveClock>=AutosaveSeconds&&!player.busy)Autosave(false);}
             // New pieces are announced one at a time, after whatever the room has just said.
@@ -110,6 +127,7 @@ namespace AfterHours
         // Unlocks a wardrobe piece the first time it is earned, and announces it.
         public void Earn(string id)
         {
+            if(InPreview)return;
             if(!wardrobe||!wardrobe.Unlock(id))return;
             Announce(id);
         }
@@ -129,6 +147,56 @@ namespace AfterHours
             }
         }
         public void Announce(string id){news.Enqueue("New to wear: "+Outfits.Get(id).name+". Try it on at the mirror in the lobby.");}
+        public void AnnounceRoom(string packId){var p=RoomPacks.Get(packId);news.Enqueue(p.name+" is yours. Its way in from the lobby is open.");}
+        // Whether the player may go into a room now: always for free rooms, once bought for paid ones, and during its TRY.
+        public bool CanEnter(int room)=>access.Owns(room)||room==previewRoom;
+        public void RefreshStands(){foreach(var s in stands)if(s)s.Refresh();}
+        void OnRoomsChanged()
+        {
+            RefreshStands();
+            // A refund while in the room: back to the lobby. If the player is busy (mid-move), Update checks again once they're free.
+            if(currentRoom!=0&&!CanEnter(currentRoom)&&player&&!player.busy)Travel(0);else recheckAccess=true;
+        }
+        // TRY at a room pack's stand: a short look round a paid room. Owned or free rooms just open.
+        public void TryRoom(int room)
+        {
+            if(room<0||room>=rooms.Length||!rooms[room].root||player.busy)return;
+            if(access.Owns(room)){Travel(room);return;}
+            previewRoom=room;previewLeft=RoomPacks.PreviewSeconds;
+            Travel(room);
+        }
+        // BUY at a room pack's stand. Once the store confirms it, the way in is open.
+        public async void BuyRoom(int room)
+        {
+            if(buying||shop==null||!RoomPacks.IsPaid(room))return;
+            var name=RoomPacks.For(room).name;buying=true;PurchaseResult result;
+            try{result=await shop.BuyRoom(room);}catch{result=PurchaseResult.Failed;}finally{buying=false;}
+            if(!this)return;
+            switch(result)
+            {
+                case PurchaseResult.Bought:case PurchaseResult.AlreadyOwned:Say(name+" is yours. Its way in is open now, and stays open.");PlayUi(unlock,.6f);break;
+                case PurchaseResult.Cancelled:Say("Nothing was bought. TRY still gives you a look round.");break;
+                default:Say("The store could not be reached just now. Nothing was charged.");break;
+            }
+            RefreshStands();
+        }
+        // A bundle button (every outfit at the mirror, everything at a room pack's stand).
+        public async void BuyBundle(string bundleId)
+        {
+            if(buying||shop==null)return;
+            var bundle=Outfits.GetBundle(bundleId);if(bundle.sku==null)return;
+            buying=true;PurchaseResult result;
+            try{result=await shop.BuyBundle(bundleId);}catch{result=PurchaseResult.Failed;}finally{buying=false;}
+            if(!this)return;
+            switch(result)
+            {
+                case PurchaseResult.Bought:case PurchaseResult.AlreadyOwned:
+                    Say(bundle.name+": all of it is yours now."+(bundle.allOutfits?" Every outfit is in your wardrobe.":"")+(bundle.allRooms?" Every room pack is open.":""));PlayUi(unlock,.6f);break;
+                case PurchaseResult.Cancelled:Say("Nothing was bought.");break;
+                default:Say("The store could not be reached just now. Nothing was charged.");break;
+            }
+            if(wardrobe)wardrobe.Refresh();RefreshStands();
+        }
         // Other news (a tool unlocked in the rage room) waits its turn the same way, with the same chime.
         public void Queue(string text){news.Enqueue(text);}
         // The first small step anywhere earns a pin. Every step still counts the same.
@@ -146,7 +214,13 @@ namespace AfterHours
         public void Travel(int room)
         {
             if(room<0||room>=rooms.Length||player.busy||room==currentRoom)return;
-            if(room>0)lastRoom=room;SaveCheckpoint();
+            // A paid room that isn't owned stays shut (walking onto its way in, CONTINUE after a refund). Its stand offers TRY and BUY.
+            if(!CanEnter(room))
+            {
+                if(Time.time>lockedSay+3){lockedSay=Time.time;Say(rooms[room].title+" is a room pack. Its stand in the lobby offers TRY for a two-minute look, or BUY to keep it.");}
+                return;
+            }
+            if(room>0&&access.Owns(room))lastRoom=room;SaveCheckpoint();
             if(currentRoom==0&&wardrobe)wardrobe.StopTrying();
             StartCoroutine(ChangeRoom(room));
         }
@@ -157,6 +231,9 @@ namespace AfterHours
             // The sea's night sky and light belong to the ocean room alone. They go before the next room switches on, so a room that
             // takes the scene's light as it opens (the rooftop) takes the day's, not the sea's.
             if(from==1&&ocean)ocean.SetEnvironment(false);
+            // Leaving a TRY: it ends, and the room is put back the way it started, so nothing done in it is kept.
+            string looked=null;
+            if(previewRoom>=0&&from==previewRoom){looked=rooms[previewRoom].title;int was=previewRoom;previewRoom=-1;ResetRoom(was);}
             currentRoom=room;rooms[room].root.SetActive(true);
             player.Place(rooms[room].spawn.position,rooms[room].spawn.eulerAngles.y);
             if(room==1&&ocean)ocean.OnArrive();
@@ -168,6 +245,9 @@ namespace AfterHours
             Autosave(true);
             string[] messages={"Your progress is saved. Continue when you want to, or stop here for today.","Hold either oar and push it forward through the water, then draw it back. Or press ROW. The horizon will wait.","These feelings can travel with you. "+Wording.Pick("Pinch","Squeeze the trigger on")+" a box to pick it up. Point at the truck and let go, or throw it. Five boxes.","Pick up a cup, point at the spout and let go. Then try BREW. You can ask for help at any point. The menu can hide the watching crowd.","Sort six notes into FACT, FEAR, and STILL TRUE: pick one up, point at its tray and let go. A thought does not have to become a verdict.","Stay as long as you like. Your next chapter does not need a title yet.","Pick up an old résumé, point at the shredder and let go, or throw it. When they are gone, keep one true line.","Point at the bat and "+Wording.Pick("pinch","squeeze the trigger")+" to pick it up. It stays in your hand. Swing at the old computer: short swings count, and nothing here can be hurt. Breaking things unlocks more tools on the wall.","","","",""};
             if(room==AmbushRoom.Room&&ambush)ambush.Announce();else if(room==WebRoom.Room&&web)Say(web.Line());else if(room==FishbowlRoom.Room&&fishbowl)Say(fishbowl.Line());else if(room==FunHouseRoom.Room&&funHouse)Say(funHouse.Line());else Say(messages[room]);
+            // During TRY the arrival line says what it is instead.
+            if(InPreview)Say("A two-minute look round "+rooms[room].title+". Nothing here is kept. BUY at its stand in the lobby opens it for good.");
+            else if(looked!=null)Say("That was a look round "+looked+". Its stand in the lobby can open it for good.");
         }
         public void Say(string text){if(player)player.ShowHint(text,9);lastSay=Time.time;}
         public void AcceptItem(int room,string label,string message=null)
@@ -181,6 +261,7 @@ namespace AfterHours
         }
         public void CompleteRoom(int room)
         {
+            if(room==previewRoom){Say("That is the whole of "+rooms[room].title+". Nothing from a look round is kept: BUY at its stand in the lobby to keep it.");return;}
             bool first=!rooms[room].complete;rooms[room].complete=true;
             int mask=0;foreach(int i in Chapters)if(rooms[i].complete)mask|=1<<i;
             PlayerPrefs.SetInt(SaveKey,mask);PlayerPrefs.Save();RefreshProgress();if(first)Play(completeSound);
@@ -247,9 +328,10 @@ namespace AfterHours
         }
         // The menu button's second job: clear every message at once, including announcements still waiting their turn.
         public void ClearMessages(){news.Clear();if(player)player.HideHint();}
-        public void SaveCheckpoint(){if(!ready||!saveEnabled)return;autosaveClock=0;CheckpointStore.Save(this);RefreshProgress();}
+        // Nothing is saved during a TRY. The lobby saves again once it is over.
+        public void SaveCheckpoint(){if(!ready||!saveEnabled||InPreview)return;autosaveClock=0;CheckpointStore.Save(this);RefreshProgress();}
         // A snapshot with nothing else to refresh. With cue set it also shows the player a faint "Saved".
-        public void Autosave(bool cue){if(!ready||!saveEnabled)return;autosaveClock=0;CheckpointStore.Save(this);if(cue&&player)player.ShowSaved();}
+        public void Autosave(bool cue){if(!ready||!saveEnabled||InPreview)return;autosaveClock=0;CheckpointStore.Save(this);if(cue&&player)player.ShowSaved();}
         void OnApplicationPause(bool paused){if(paused)SaveCheckpoint();}
         void OnApplicationFocus(bool focused){if(!focused)SaveCheckpoint();}
         void OnApplicationQuit(){SaveCheckpoint();}
