@@ -1,4 +1,4 @@
-2026-12-13 18:37:32Z
+2026-12-13 22:15:33Z
 Passed
 Add-ons against the editor's test store: outfits (catalog, trying on, BUY, a bundle, an offline reload and a refund), the fun house room pack and the two bundles.
 PASS: Every outfit slot has a free starter piece, so nothing needs buying
