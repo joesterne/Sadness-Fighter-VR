@@ -24,9 +24,10 @@ namespace AfterHours
         Task<PurchaseResult> Buy(string sku);
     }
 
-    // Outfit add-ons: checks the player owns the game, fetches the add-on catalog, restores what was bought and buys more.
-    // Pieces with a SKU in Outfits.All are the add-ons (Outfits.Bundles can sell several under one SKU); the wardrobe treats
-    // a bought one like any other piece. The game is free to play: nothing here gates any chapter, only extra outfits.
+    // Add-ons: checks the player owns the game, fetches the add-on catalog, restores what was bought and buys more.
+    // Three kinds are sold: outfit pieces (a SKU in Outfits.All; the wardrobe treats a bought one like any other piece), room packs
+    // (RoomPacks: a paid chapter's lobby door opens for good) and bundles (Outfits.Bundles: several of either under one SKU).
+    // The game is free to play: the first chapters, the rooftop and every comfort option never need anything bought.
     public class AddOnShop
     {
         // Meta Horizon Store app id for After Hours (Quest). The add-on SKUs are created under it in the developer dashboard.
@@ -34,6 +35,7 @@ namespace AfterHours
         public readonly IAddOnStore store;
         readonly GameDirector director;
         Wardrobe W=>director?director.wardrobe:null;
+        RoomAccess R=>director?director.access:null;
         public StoreStart State { get; private set; }=StoreStart.Unavailable;
         public bool Ready { get; private set; }
         public readonly Dictionary<string,AddOn> catalog=new Dictionary<string,AddOn>();
@@ -80,12 +82,21 @@ namespace AfterHours
             var owned=await store.Owned();if(owned==null||!W)return;
             var ids=owned.skus.SelectMany(Outfits.ForSku).ToList();
             foreach(var id in W.SetBought(ids,!owned.fromCache))if(director)director.Announce(id);
+            if(R!=null)foreach(var id in R.SetOwned(owned.skus.SelectMany(RoomPacks.ForSku),!owned.fromCache))if(director)director.AnnounceRoom(id);
             Changed?.Invoke();
         }
         public bool OnSale(string pieceId){var p=Outfits.Get(pieceId);return p.sku!=null&&catalog.ContainsKey(p.sku);}
         // The store's price for a piece, formatted for the player's country (the dashboard sets it, never the game).
         public string Price(string pieceId){var p=Outfits.Get(pieceId);return p.sku!=null&&catalog.TryGetValue(p.sku,out var a)?a.price:null;}
-        public string BundlePrice(string bundleId){var b=Outfits.Bundles.FirstOrDefault(x=>x.id==bundleId);return b.sku!=null&&catalog.TryGetValue(b.sku,out var a)?a.price:null;}
+        public string BundlePrice(string bundleId){var b=Outfits.GetBundle(bundleId);return b.sku!=null&&catalog.TryGetValue(b.sku,out var a)?a.price:null;}
+        // A paid room's pack: on sale once the store lists its SKU. Null for a free room or one the store doesn't list.
+        public string RoomPrice(int room){var p=RoomPacks.For(room);return p.sku!=null&&catalog.TryGetValue(p.sku,out var a)?a.price:null;}
+        // Whether a bundle would give anything not owned yet.
+        public bool BundleWorthBuying(string bundleId)
+        {
+            var b=Outfits.GetBundle(bundleId);if(b.sku==null)return false;
+            return Outfits.BundlePieces(b).Any(id=>!W||!W.Has(id))||RoomPacks.ForSku(b.sku).Any(id=>R==null||!R.OwnsPack(id));
+        }
         // Opens the store's own checkout for one outfit piece. The piece is added to the wardrobe the moment the store confirms it;
         // putting it on and saying so is up to the caller (GameDirector.BuyTryingOn).
         public Task<PurchaseResult> Buy(string pieceId)
@@ -95,11 +106,19 @@ namespace AfterHours
             if(W&&W.Has(pieceId))return Task.FromResult(PurchaseResult.AlreadyOwned);
             return BuySku(piece.sku);
         }
-        // A bundle: every piece in it, under one SKU. Pieces the player already owns are simply kept.
+        // A bundle: every piece or room in it, under one SKU. What the player already owns is simply kept.
         public Task<PurchaseResult> BuyBundle(string bundleId)
         {
-            var bundle=Outfits.Bundles.FirstOrDefault(b=>b.id==bundleId);
+            var bundle=Outfits.GetBundle(bundleId);
             return bundle.sku==null?Task.FromResult(PurchaseResult.Failed):BuySku(bundle.sku);
+        }
+        // A room pack, from its lobby door. The door opens the moment the store confirms it.
+        public Task<PurchaseResult> BuyRoom(int room)
+        {
+            var pack=RoomPacks.For(room);
+            if(pack.sku==null)return Task.FromResult(PurchaseResult.Failed);
+            if(R!=null&&R.OwnsPack(pack.id))return Task.FromResult(PurchaseResult.AlreadyOwned);
+            return BuySku(pack.sku);
         }
         async Task<PurchaseResult> BuySku(string sku)
         {
@@ -109,6 +128,7 @@ namespace AfterHours
             if(result==PurchaseResult.Bought||result==PurchaseResult.AlreadyOwned)
             {
                 if(W)W.SetBought(Outfits.ForSku(sku),false);
+                if(R!=null)R.SetOwned(RoomPacks.ForSku(sku),false);
                 Changed?.Invoke();
             }
             return result;
@@ -187,7 +207,8 @@ namespace AfterHours
         public Task<PurchaseResult> Buy(string sku)=>Task.FromResult(PurchaseResult.Unavailable);
     }
 
-    // A store that charges nothing, for the editor and the automated checks. What it sells is every add-on and bundle in Outfits.
+    // A store that charges nothing, for the editor and the automated checks. What it sells is every SKU in Outfits.Skus:
+    // outfit add-ons, room packs and bundles.
     // Purchases last until the editor closes, so a scene reload restores them the way a real store would.
     public class TestAddOnStore : IAddOnStore
     {
