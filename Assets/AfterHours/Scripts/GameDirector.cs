@@ -71,6 +71,8 @@ namespace AfterHours
         public Grabbable[] GrabbablesOf(int room)=>grabbables!=null&&room>=0&&room<grabbables.Length?grabbables[room]:System.Array.Empty<Grabbable>();
         public int lastRoom;
         bool ready;
+        // Set when room ownership changes, so Update rechecks access once the player isn't busy.
+        bool recheckAccess;
         [NonSerialized] public bool saveEnabled=true;
         public int currentRoom;
         public bool gentleAudience;
@@ -115,6 +117,8 @@ namespace AfterHours
             if(currentRoom==5&&!player.busy){restTime+=Time.deltaTime;if(restTime>=RestForBeanie)Earn("beanie");}else restTime=0;
             // TRY's time runs while the player is in the room, and then the lobby fades back in.
             if(InPreview&&!player.busy){previewLeft-=Time.deltaTime;if(previewLeft<=0)Travel(0);}
+            // A refund that came in while the player was busy (fading between rooms, mid-teleport) is acted on once they're free.
+            if(recheckAccess&&!player.busy){recheckAccess=false;if(currentRoom!=0&&!CanEnter(currentRoom))Travel(0);}
             // The quiet timer. Nothing is written unless something changed since the last save, so it never causes a hitch.
             if(ready&&saveEnabled){autosaveClock+=Time.deltaTime;if(autosaveClock>=AutosaveSeconds&&!player.busy)Autosave(false);}
             // New pieces are announced one at a time, after whatever the room has just said.
@@ -150,8 +154,8 @@ namespace AfterHours
         void OnRoomsChanged()
         {
             RefreshStands();
-            // A refund while in the room: back to the lobby.
-            if(currentRoom!=0&&!CanEnter(currentRoom)&&player&&!player.busy)Travel(0);
+            // A refund while in the room: back to the lobby. If the player is busy (mid-move), Update checks again once they're free.
+            if(currentRoom!=0&&!CanEnter(currentRoom)&&player&&!player.busy)Travel(0);else recheckAccess=true;
         }
         // TRY at a room pack's stand: a short look round a paid room. Owned or free rooms just open.
         public void TryRoom(int room)
