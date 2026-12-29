@@ -157,7 +157,9 @@ namespace AfterHours
             var floor=new Vector3(lastHead.x,transform.position.y,lastHead.z);
             var d=GameDirector.Instance;
             float yaw=seatedMode&&d&&d.rooms!=null&&d.currentRoom<d.rooms.Length?d.rooms[d.currentRoom].spawn.eulerAngles.y:lastHeadYaw;
-            Place(floor,yaw,true);
+            // Only the view is put back: unlike a teleport, nothing in the hands is let go or moved, not even a block held by force.
+            body.enabled=false;transform.RotateAround(Head.position,Vector3.up,yaw-Head.eulerAngles.y);
+            Vector3 offset=Head.position-transform.position;offset.y=0;transform.position=floor-offset;body.enabled=true;
             if(seatedMode)comfortReady=false;
             RememberHead();
         }
