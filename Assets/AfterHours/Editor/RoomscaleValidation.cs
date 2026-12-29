@@ -168,7 +168,7 @@ namespace AfterHours.Editor
             Check(Flat(P.Head.position,D.rooms[2].spawn.position)<.05f&&!P.busy,"And the player stands at the arrival point again");
             P.SetSeated(false);yield return 1f;
             Check(heavy.RoomscaleApplied&&heavy.moves.Where(m=>m.target!=boxes[0].transform).All(m=>At(m,true))&&Vector3.Distance(boxes[0].Home,World(heavy.moves.First(m=>m.target==boxes[0].transform),true))<.01f,"Back to ROOMSCALE: laid out again, and the delivered box's home moved with its plinth");
-            D.ResetRoom(2);yield return .3f;
+            D.ResetRoom(2);yield return 1f;
             Check(Vector3.Distance(boxes[0].transform.position,World(heavy.moves.First(m=>m.target==boxes[0].transform),true))<.02f,"TRY AGAIN puts the delivered box back on its roomscale plinth");
             // The rooms with their own roomscale spot: arriving there, with room for the head and the work within a step or two.
             foreach(int r in new[]{3,ArchiveRoom.Room,6})

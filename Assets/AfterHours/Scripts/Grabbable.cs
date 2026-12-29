@@ -284,7 +284,7 @@ namespace AfterHours
         {
             Initialize();
             StopAllCoroutines();sending=false;pullStart=-1;thrown=false;catchSlot=null;trailCount=0;
-            held=false;processed=false;Holder=null;IgnorePlayer(false);if(!Body.isKinematic){Body.linearVelocity=Vector3.zero;Body.angularVelocity=Vector3.zero;}Body.isKinematic=true;transform.SetPositionAndRotation(homePosition,homeRotation);if(oar)oar.ResetPose();
+            held=false;processed=false;Holder=null;IgnorePlayer(false);if(!Body.isKinematic){Body.linearVelocity=Vector3.zero;Body.angularVelocity=Vector3.zero;}Body.isKinematic=true;Snap(homePosition,homeRotation);if(oar)oar.ResetPose();
             if(tool)SetLayer(0);else if(!paddle)Body.isKinematic=false;
         }
         // A body that draws itself between its last two physics poses must be given a pose set by hand as well, or it springs back to the older pose a moment later.
