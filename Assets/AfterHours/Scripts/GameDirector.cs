@@ -107,7 +107,7 @@ namespace AfterHours
             if(CompletedCount==Chapters.Length)Earn("jacket");if(kitchen.helped)Earn("scarf");
             ApplyClean(player.cleanMode);
             if(intro&&PlayerPrefs.GetInt(IntroGuide.Key,0)==0&&!player.cleanMode)intro.Begin();
-            else Say("Welcome back. A few minutes is enough. Progress saves after each small step. "+Wording.Pick("A left palm pinch","The menu button")+" opens seated and comfort options.");
+            else Say("Welcome back. A few minutes is enough. Progress saves after each small step. "+Wording.Pick("A left palm pinch","The menu button")+" opens play mode, roomscale or seated, and comfort options.");
         }
         void Update()
         {

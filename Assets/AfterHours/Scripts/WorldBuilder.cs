@@ -187,7 +187,7 @@ namespace AfterHours
             MenuButton(one,"Menu turn around","TURN AROUND",0,.21f-RingLine,Art.Teal,ActionKind.TurnAround,.2f);
             MenuButton(one,"Menu turn right","TURN >",.17f,.21f-RingLine,Art.Teal,ActionKind.TurnRight,.12f);
             MenuButton(one,"Menu face forward","FACE FORWARD",0,.125f-RingLine,Art.Teal,ActionKind.FaceForward,.2f);
-            menu.seated=MenuButton(one,"Menu seated view","SEATED VIEW",-.12f,.04f-RingLine,Art.Navy,ActionKind.SeatedMode);
+            menu.seated=MenuButton(one,"Menu play mode","PLAY MODE",-.12f,.04f-RingLine,Art.Navy,ActionKind.SeatedMode);
             menu.height=MenuButton(one,"Menu seated height","SEATED HEIGHT",.12f,.04f-RingLine,Art.Navy,ActionKind.SeatedHeight);
             menu.walking=MenuButton(one,"Menu movement","MOVEMENT",-.12f,-.045f-RingLine,Art.Navy,ActionKind.SmoothMotion);
             menu.vignette=MenuButton(one,"Menu comfort vignette","COMFORT VIGNETTE",.12f,-.045f-RingLine,Art.Navy,ActionKind.Vignette);
@@ -311,6 +311,8 @@ namespace AfterHours
             guide.body=Art.Text("Guide text","",new Vector3(0,.025f,-.004f),.05f,muted,.9f,root);guide.body.rectTransform.sizeDelta=new Vector2(.9f,.27f);guide.body.enableAutoSizing=true;guide.body.fontSizeMin=.24f;guide.body.fontSizeMax=.35f;
             guide.next=GuideButton(root,"Guide next","CONTINUE",new Vector3(.2f,-.205f,0),new Vector3(.38f,.1f,.03f),Art.Teal,ActionKind.IntroNext,out guide.nextLabel);
             guide.skip=GuideButton(root,"Guide skip","SKIP",new Vector3(-.27f,-.205f,0),new Vector3(.2f,.08f,.03f),Art.Navy,ActionKind.IntroSkip,out _);
+            // The first card asks how to play: PLAY STANDING (the guide's own next button, roomscale) or PLAY SEATED, where SKIP stands later.
+            guide.seated=GuideButton(root,"Guide play seated","PLAY SEATED",new Vector3(-.2f,-.205f,0),new Vector3(.34f,.1f,.03f),Art.Navy,ActionKind.IntroSeated,out _);
             foreach(var r in root.GetComponentsInChildren<Renderer>(true)){r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;r.receiveShadows=false;}
             root.gameObject.SetActive(false);
         }
@@ -395,7 +397,7 @@ namespace AfterHours
             Art.Button("Continue last room","BEGIN / OCEAN OF SHAME",new Vector3(-1.02f,1.47f,-.3f),new Vector3(1.9f,.36f,.12f),Art.Teal,ActionKind.Resume,d);
             d.resumeLabel=Art.Root.Find("Continue last room label").GetComponent<TextMeshPro>();
             Art.Text("Small sessions","A FEW MINUTES IS ENOUGH\nEach small step saves. Return to the lobby to take a break.",new Vector3(0,.82f,-.64f),.105f,muted,4.4f);
-            Words(Art.Text("Comfort note","",new Vector3(0,.2f,-.65f),.095f,muted,3.4f),"SITTING DOWN? OPEN THE MENU\nLeft palm pinch, then SEATED VIEW.\nThe menu's LOBBY button returns here from any room.","SITTING DOWN? OPEN THE MENU\nMenu button, then SEATED VIEW.\nB / Y returns here from any room.");
+            Words(Art.Text("Comfort note","",new Vector3(0,.2f,-.65f),.095f,muted,3.4f),"SITTING DOWN? OPEN THE MENU\nLeft palm pinch, then PLAY MODE.\nThe menu's LOBBY button returns here from any room.","SITTING DOWN? OPEN THE MENU\nMenu button, then PLAY MODE.\nB / Y returns here from any room.");
             Art.Button("Rooftop passage","ROOM FOR TOMORROW  /  ROOFTOP",new Vector3(0,2.72f,13.5f),new Vector3(4.2f,.55f,.16f),Art.Teal,ActionKind.Travel,d,5);
             Art.Button("Mirror and wardrobe","MIRROR  /  YOUR WARDROBE",new Vector3(1.02f,1.45f,-.3f),new Vector3(1.9f,.3f,.1f),Art.Coral,ActionKind.GoToMirror,d);
             d.mirrorLabel=Art.Root.Find("Mirror and wardrobe label").GetComponent<TextMeshPro>();
