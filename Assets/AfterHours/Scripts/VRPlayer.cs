@@ -27,6 +27,10 @@ namespace AfterHours
         // the second: a chosen eye height, teleports that turn you, and every chapter finishable from the arrival point.
         public bool seatedMode { get; private set; }
         public bool Roomscale => !seatedMode;
+        // Rooms are laid out for roomscale only in a headset: the desktop has no play area, so it keeps the built (seated) layout, which
+        // every other suite is written against. The roomscale suite switches this on to check the roomscale layouts from the desktop.
+        public static bool RoomscaleLayoutOnDesktop;
+        public bool UsesRoomscaleLayout => Roomscale && (IsXR || RoomscaleLayoutOnDesktop);
         public int seatedHeightIndex { get; private set; } = 1;
         static readonly float[] SeatedHeights={1.45f,1.65f,1.85f};
         public float SeatedEyeHeight => SeatedHeights[seatedHeightIndex];
@@ -239,6 +243,7 @@ namespace AfterHours
         public void SetSeated(bool on,bool announce=true)
         {
             seatedMode=on;ApplyHeight();SaveComfort();
+            if(GameDirector.Instance)GameDirector.Instance.PlayModeChanged();
             if(announce)ShowHint(seatedMode?"Seated play on. Eye height "+EyeText+". "+Wording.Turning:"Roomscale play on. Stand and walk around your space. The game uses your real height.");
         }
         public void CycleSeatedHeight()

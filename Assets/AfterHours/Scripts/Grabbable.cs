@@ -230,6 +230,18 @@ namespace AfterHours
             sending=true;sendPoint=point;sendRotation=rotation;Body.isKinematic=true;StartCoroutine(Glide());
         }
         public void ReturnHome(){SendTo(homePosition,homeRotation);}
+        public Vector3 Home{get{Initialize();return homePosition;}}
+        // The room was laid out again for the other play mode (RoomLayout): this lives somewhere else now. Resting at home, it moves there
+        // at once; held, delivered, gliding or in the air, it stays put and goes to the new home when it next goes home.
+        public void MoveHome(Vector3 position,Quaternion rotation)
+        {
+            Initialize();
+            bool resting=!held&&!processed&&!sending&&!thrown&&(transform.position-homePosition).sqrMagnitude<.0025f;
+            homePosition=position;homeRotation=rotation;
+            if(!resting)return;
+            if(Body&&!Body.isKinematic){Body.linearVelocity=Vector3.zero;Body.angularVelocity=Vector3.zero;}
+            Snap(position,rotation);
+        }
         IEnumerator Glide()
         {
             Vector3 from=transform.position;Quaternion fromRotation=transform.rotation;

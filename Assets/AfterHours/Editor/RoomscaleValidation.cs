@@ -133,7 +133,64 @@ namespace AfterHours.Editor
             P.OnRecentered();yield return .2f;
             Check(Vector3.Distance(new Vector3(P.Head.position.x,0,P.Head.position.z),new Vector3(head.x,0,head.z))<.02f&&Mathf.Abs(Mathf.DeltaAngle(P.Head.eulerAngles.y,D.rooms[0].spawn.eulerAngles.y))<.5f&&Mathf.Abs(EyeHeight-P.SeatedEyeHeight)<.03f,"A recentre in seated play keeps the place, turns the room's main view in front and keeps the seated eye height");
             P.SetSeated(false,false);yield return .2f;
-            Check(P.Roomscale&&Mathf.Abs(P.rig.transform.localPosition.y)<.01f,"The profile ends back in roomscale");
+            Check(P.Roomscale&&Mathf.Abs(P.rig.transform.localPosition.y)<.01f,"Back in roomscale");
+            foreach(var t in Layouts())yield return t;
+        }
+        static float Flat(Vector3 a,Vector3 b)=>Vector2.Distance(new Vector2(a.x,a.z),new Vector2(b.x,b.z));
+        static Vector3 World(RoomLayout.Move m,bool roomscale)=>m.target.parent.TransformPoint(roomscale?m.roomscale:m.seated);
+        static bool At(RoomLayout.Move m,bool roomscale)
+        {
+            var item=m.target.GetComponent<Grabbable>();var want=World(m,roomscale);
+            return Vector3.Distance(m.target.position,want)<.01f&&(!item||Vector3.Distance(item.Home,want)<.01f);
+        }
+        // ---- The rooms laid out twice: as built for seated play, and for roomscale, with the work brought into a 2 m play area.
+        static IEnumerable<float> Layouts()
+        {
+            var heavy=D.LayoutOf(2);
+            Check(heavy&&heavy.moves.Count==10&&!heavy.roomscaleArrival,"The heavy room has a roomscale layout: five plinths and their five boxes");
+            Check(D.LayoutOf(ArchiveRoom.Room).moves.Count==6&&new[]{3,ArchiveRoom.Room,6}.All(r=>D.LayoutOf(r)&&D.LayoutOf(r).roomscaleArrival&&D.LayoutOf(r).roomscaleArrival.IsChildOf(D.rooms[r].root.transform)),"The kitchen, the archive (with its six notes closed up) and the résumé room have a roomscale arrival spot");
+            // On the desktop the built (seated) layout stays, so every other suite sees the rooms as built.
+            D.Travel(2);yield return 1f;
+            Check(!P.UsesRoomscaleLayout&&!heavy.RoomscaleApplied&&heavy.moves.All(m=>At(m,false)),"On the desktop, even in roomscale, the heavy room keeps its built layout");
+            VRPlayer.RoomscaleLayoutOnDesktop=true;D.Travel(0);yield return 1f;D.Travel(2);yield return 1f;
+            var spawn=D.rooms[2].spawn.position;
+            Check(P.UsesRoomscaleLayout&&heavy.RoomscaleApplied&&heavy.moves.All(m=>At(m,true)),"Laid out for roomscale, every plinth and box stands at its roomscale place");
+            var plinths=heavy.moves.Where(m=>!m.target.GetComponent<Grabbable>()).Select(m=>m.target).ToArray();var boxes=heavy.moves.Select(m=>m.target.GetComponent<Grabbable>()).Where(g=>g).ToArray();
+            Check(boxes.All(b=>Flat(b.transform.position,spawn)<WorldBuilder.RoomscaleArc+.05f&&Flat(b.transform.position,spawn)>1.2f),"Every box is a step from the arrival point, about "+WorldBuilder.RoomscaleArc+" m away");
+            bool apart=true;for(int i=0;i<plinths.Length;i++)for(int j=i+1;j<plinths.Length;j++)apart&=Flat(plinths[i].position,plinths[j].position)>.96f;
+            Check(apart,"The plinths stand apart, none overlapping another");
+            Check(plinths.All(x=>Vector3.Dot(Vector3.ProjectOnPlane(spawn-x.position,Vector3.up).normalized,-x.forward)>.95f||Vector3.Dot(Vector3.ProjectOnPlane(spawn-x.position,Vector3.up).normalized,x.forward)>.95f),"Each plinth is turned to face the arrival point");
+            Check(!P.HeadInside(P.Head.position)&&Physics.OverlapCapsule(spawn+Vector3.up*.5f,spawn+Vector3.up*1.6f,.3f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore).All(c=>c.transform.IsChildOf(P.transform)||c.attachedRigidbody),"Nothing stands where the player arrives");
+            // A delivered box stays in the truck through a change of mode; the others go back to their built places, and come out again.
+            var zone=D.rooms[2].root.GetComponentInChildren<DropZone>();zone.RestoreItem(boxes[0]);D.AcceptItem(2,boxes[0].label);var inTruck=boxes[0].transform.position;
+            P.SetSeated(true);yield return 1f;
+            Check(!heavy.RoomscaleApplied&&heavy.moves.Where(m=>m.target!=boxes[0].transform).All(m=>At(m,false))&&Vector3.Distance(boxes[0].transform.position,inTruck)<.01f,"PLAY MODE to SEATED in the room lays it out as built, and the delivered box stays in the truck");
+            Check(Flat(P.Head.position,D.rooms[2].spawn.position)<.05f&&!P.busy,"And the player stands at the arrival point again");
+            P.SetSeated(false);yield return 1f;
+            Check(heavy.RoomscaleApplied&&heavy.moves.Where(m=>m.target!=boxes[0].transform).All(m=>At(m,true))&&Vector3.Distance(boxes[0].Home,World(heavy.moves.First(m=>m.target==boxes[0].transform),true))<.01f,"Back to ROOMSCALE: laid out again, and the delivered box's home moved with its plinth");
+            D.ResetRoom(2);yield return .3f;
+            Check(Vector3.Distance(boxes[0].transform.position,World(heavy.moves.First(m=>m.target==boxes[0].transform),true))<.02f,"TRY AGAIN puts the delivered box back on its roomscale plinth");
+            // The rooms with their own roomscale spot: arriving there, with room for the head and the work within a step or two.
+            foreach(int r in new[]{3,ArchiveRoom.Room,6})
+            {
+                D.Travel(r);yield return 1f;var spot=D.LayoutOf(r).roomscaleArrival.position;
+                Check(D.currentRoom==r&&Flat(P.Head.position,spot)<.05f,D.rooms[r].title+": a roomscale player arrives at its roomscale spot");
+                foreach(float h in new[]{1.45f,1.65f,1.85f})Check(!P.HeadInside(spot+Vector3.up*h),D.rooms[r].title+": a head at "+h.ToString("0.00")+" m over the roomscale spot is clear");
+            }
+            D.Travel(3);yield return 1f;var at=D.LayoutOf(3).roomscaleArrival.position;
+            Check(Flat(D.kitchen.nozzle.position,at)<1.2f&&Flat(D.kitchen.cup.transform.position,at)<1.6f,"In the kitchen the spout is within "+Flat(D.kitchen.nozzle.position,at).ToString("0.0")+" m and your cup within "+Flat(D.kitchen.cup.transform.position,at).ToString("0.0")+" m");
+            D.Travel(ArchiveRoom.Room);yield return 1f;at=D.LayoutOf(ArchiveRoom.Room).roomscaleArrival.position;
+            int near=D.rooms[ArchiveRoom.Room].root.GetComponentsInChildren<Grabbable>().Count(g=>g.category!=null&&g.category.Length>0&&Flat(g.transform.position,at)<1.8f);
+            Check(near>=4,"In the archive "+near+" of the six notes are within a step and a reach");
+            D.Travel(6);yield return 1f;at=D.LayoutOf(6).roomscaleArrival.position;
+            Check(D.shredder.pages.All(x=>Flat(x.transform.position,at)<1.8f)&&Flat(D.shredder.transform.position,at)<2.2f,"In the résumé room every page is within a step and a reach, and the shredder a step or two to the right");
+            // Seated play arrives at the built arrival point, wherever roomscale would.
+            P.SetSeated(true,false);yield return 1f;
+            Check(Flat(P.Head.position,D.rooms[6].spawn.position)<.05f,"Switching to seated in the résumé room brings the player back to the built arrival point");
+            P.SetSeated(false,false);yield return 1f;
+            VRPlayer.RoomscaleLayoutOnDesktop=false;D.Travel(0);yield return 1f;
+            foreach(var r in D.rooms){var l=r.root.GetComponent<RoomLayout>();if(l)l.Apply(false);}
+            Check(P.Roomscale&&heavy.moves.All(m=>At(m,false)),"The profile ends in roomscale, with every room laid out as built again");
         }
         static void Tick()
         {
@@ -145,7 +202,7 @@ namespace AfterHours.Editor
         static void Finish(string result)
         {
             if(run==null)return;run=null;Status=result;EditorApplication.update-=Tick;EditorApplication.playModeStateChanged-=OnPlay;EditorApplication.isPaused=false;
-            Clear();if(D)D.saveEnabled=false;
+            Clear();VRPlayer.RoomscaleLayoutOnDesktop=false;if(D)D.saveEnabled=false;
             if(keyboard!=null)Queue(keyboard,new KeyboardState());
             TestInput.Release();if(mouse!=null)InputSystem.RemoveDevice(mouse);if(keyboard!=null)InputSystem.RemoveDevice(keyboard);
             for(int i=0;i<keys.Length;i++){if(!existed[i])PlayerPrefs.DeleteKey(keys[i]);else if(i==0)PlayerPrefs.SetString(keys[i],checkpoint);else if(keys[i]==Wardrobe.Key)PlayerPrefs.SetString(keys[i],wardrobe);else PlayerPrefs.SetInt(keys[i],values[i]);}PlayerPrefs.Save();

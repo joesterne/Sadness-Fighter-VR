@@ -841,6 +841,8 @@ namespace AfterHours
         // line of sight to the pages and the four true lines.
         public static readonly Vector3 ShredderAt=new Vector3(1.95f,0,-.8f);
         public const float ShredderYaw=70;
+        // How far round the heavy room's arrival point its plinths stand in roomscale.
+        public const float RoomscaleArc=1.5f;
         static Vector3 FromShredder(Vector3 local)=>ShredderAt+Quaternion.Euler(0,ShredderYaw,0)*local;
         static void Shredding()
         {
@@ -854,6 +856,8 @@ namespace AfterHours
             var random=new System.Random(6);float R()=>(float)random.NextDouble();
             for(int i=0;i<46;i++)Art.Box("City light",new Vector3(R()*5.6f-2.8f,.9f+R()*1.2f,9.83f),new Vector3(.05f,.04f,.01f),i%3==0?Art.White:Art.Gold,false);
             Art.Box("Desk",new Vector3(0,.74f,.45f),new Vector3(4.4f,.08f,.9f),Art.Wood);
+            // Roomscale: you arrive at the desk, the pages within reach and the shredder a step or two to your right.
+            RoomscaleArrival(6,new Vector3(0,.04f,-.45f));
             for(int s=-1;s<=1;s+=2)Art.Box("Desk leg",new Vector3(s*2.05f,.36f,.45f),new Vector3(.08f,.72f,.8f),Art.Metal);
             Art.Box("Page rack",new Vector3(0,.795f,.45f),new Vector3(4.1f,.03f,.2f),Art.Navy);
             for(int s=-1;s<=1;s+=2)Art.Box("Rack lip",new Vector3(0,.835f,.45f+s*.06f),new Vector3(4.1f,.05f,.02f),Art.Navy);
@@ -1786,6 +1790,14 @@ namespace AfterHours
             var renderer=ps.GetComponent<ParticleSystemRenderer>();renderer.renderMode=ParticleSystemRenderMode.Mesh;renderer.mesh=Geometry.Get(PrimitiveType.Cube);renderer.sharedMaterial=Art.Foam;renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
             return ps;
         }
+        // ---- Roomscale layouts (RoomLayout). The room as built is the seated layout; these say where things go for roomscale.
+        static RoomLayout Layout(int room){var root=d.rooms[room].root;var layout=root.GetComponent<RoomLayout>();if(!layout)layout=root.AddComponent<RoomLayout>();return layout;}
+        // In roomscale, this thing stands at `roomscale` (in its parent's space), turned `turn` degrees more about the vertical.
+        static void Spread(int room,Transform target,Vector3 roomscale,float turn=0)
+        {Layout(room).moves.Add(new RoomLayout.Move{target=target,seated=target.localPosition,seatedRotation=target.localRotation,roomscale=roomscale,roomscaleRotation=Quaternion.Euler(0,turn,0)*target.localRotation});}
+        // In roomscale, the player arrives here instead of at the room's arrival point, facing the same way.
+        static void RoomscaleArrival(int room,Vector3 at)
+        {var spot=Art.Group("Roomscale arrival",at,d.rooms[room].root.transform);spot.localRotation=d.rooms[room].spawn.localRotation;Layout(room).roomscaleArrival=spot;}
         static Grabbable Item(string label,string category,int room,Vector3 p,Vector3 scale,Material mat)
         {
             var box=Art.Box(label,p,scale,mat);var rb=box.AddComponent<Rigidbody>();rb.mass=.45f;rb.collisionDetectionMode=CollisionDetectionMode.ContinuousDynamic;rb.interpolation=RigidbodyInterpolation.Interpolate;
@@ -1819,9 +1831,13 @@ namespace AfterHours
             {
                 // Rest each box on its plinth (top at 0.72 m). Starting inside the plinth made physics shove the boxes askew.
                 Vector3 p=new Vector3(-2.8f+i*1.4f,1.008f,-.3f+(i%2)*.4f);
-                Art.Box("Packing plinth",new Vector3(p.x,.36f,p.z),new Vector3(.95f,.72f,.95f),Art.Wood);
+                var plinth=Art.Box("Packing plinth",new Vector3(p.x,.36f,p.z),new Vector3(.95f,.72f,.95f),Art.Wood);
                 var item=Item(names[i],"",2,p,new Vector3(.6f,.57f,.6f),colors[i]);item.throwable=true;packed[i]=item;
                 Art.Box("Packing tape",new Vector3(0,.503f,0),new Vector3(.14f,.02f,1.01f),Art.Cream,false,item.transform);
+                // Roomscale: the five plinths stand in an arc 1.5 m round the arrival point, from your left to your right, each turned to face
+                // you, so every box is a step away and the truck is still straight ahead for the throw.
+                float around=-80+i*40,ax=Mathf.Sin(around*Mathf.Deg2Rad)*RoomscaleArc,az=d.rooms[2].spawn.localPosition.z+Mathf.Cos(around*Mathf.Deg2Rad)*RoomscaleArc;
+                Spread(2,plinth.transform,new Vector3(ax,.36f,az),around);Spread(2,item.transform,new Vector3(ax,p.y,az),around);
             }
             Blast(packed);
             var truck=Art.Group("Feelings processing truck",new Vector3(0,0,6.6f));
@@ -1844,6 +1860,8 @@ namespace AfterHours
             // Packed close and high, so the espresso machine and backsplash never cut into a line.
             Header(3,"03 / A SMALL SPILL","Everyone is watching.","At least, that is how it feels. Make a cup of coffee at your own pace.",new Vector3(0,3.95f,8.7f),8,0,.7f);
             var seat=d.rooms[3].spawn.localPosition;
+            // Roomscale: you arrive at the counter, a little left of the machine, with the spout about a metre ahead and your cup a step to the left.
+            RoomscaleArrival(3,new Vector3(-.8f,.04f,3.45f));
             // The base cabinets are hollow, with six real doors. Pointing at a door opens it, and one cupboard hides an orange mug.
             // The hinges are on the outer edges, so the doors swing away from the middle and nothing opens across the view of the machine.
             Art.Box("Cabinet plinth",new Vector3(0,.04f,5),new Vector3(8,.08f,1.1f),Art.Navy);
