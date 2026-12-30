@@ -32,7 +32,8 @@ The game is meant to be free to play. Every chapter and comfort option is free, 
 
 ## Comfort and access
 
-- Every chapter can be finished seated, within arm's reach.
+- Roomscale first: play standing and walk around your space at your real height. The view dims if your head goes into a wall.
+- Seated second: choose PLAY SEATED on the first card or PLAY MODE in the menu, and every chapter can be finished from the seat, within arm's reach.
 - Hand tracking first, controllers whenever you pick them up.
 - Snap turns, teleport, a comfort vignette, three seated heights and FACE FORWARD.
 - Gentler options for the kitchen crowd and the ambush, and a CLEAN MODE that hides all text.

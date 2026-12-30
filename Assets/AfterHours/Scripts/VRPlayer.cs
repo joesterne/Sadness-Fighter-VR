@@ -23,7 +23,14 @@ namespace AfterHours
         public Transform Head => rig.centerEyeAnchor;
         public bool IsXR => UnityEngine.XR.XRSettings.isDeviceActive;
         public bool busy;
+        // Roomscale is the first way to play: standing, walking around the play area at the headset's own tracked height. Seated play is
+        // the second: a chosen eye height, teleports that turn you, and every chapter finishable from the arrival point.
         public bool seatedMode { get; private set; }
+        public bool Roomscale => !seatedMode;
+        // Rooms are laid out for roomscale only in a headset: the desktop has no play area, so it keeps the built (seated) layout, which
+        // every other suite is written against. The roomscale suite switches this on to check the roomscale layouts from the desktop.
+        public static bool RoomscaleLayoutOnDesktop;
+        public bool UsesRoomscaleLayout => Roomscale && (IsXR || RoomscaleLayoutOnDesktop);
         public int seatedHeightIndex { get; private set; } = 1;
         static readonly float[] SeatedHeights={1.45f,1.65f,1.85f};
         public float SeatedEyeHeight => SeatedHeights[seatedHeightIndex];
@@ -43,6 +50,13 @@ namespace AfterHours
         readonly bool[] teleportGesture=new bool[2], inputBlocked=new bool[2];
         readonly GameObject[] controllerModels=new GameObject[2];
         float turnReady, hintUntil, savedUntil; float pitch; bool wasHome;
+        // Roomscale safety: when the head walks or leans into a wall or a piece of furniture, the view dims until it steps back out.
+        public const float HeadRadius=.12f, WallDimMax=.9f;
+        public float WallDim { get; private set; }
+        public bool HeadInWall { get; private set; }
+        readonly Collider[] headHits=new Collider[16];
+        // Where the head was last frame, so a recentre from the headset can put the world back where it was.
+        Vector3 lastHead; float lastHeadYaw; bool recenterHooked, headSeen;
         // What the headset sees this frame, for choosing the wording, and when the headset model was last asked.
         bool handSeen, controllerSeen; float nextProfileCheck;
         // Throwing needs real hands or controllers. Tests switch it on to run the whole path from the desktop.
@@ -88,7 +102,8 @@ namespace AfterHours
             // The left controller's menu button. With tracked hands, Quest reports the left palm pinch as the same button.
             bool menuHeld=IsXR?OVRInput.Get(OVRInput.Button.Start):Keyboard.current!=null&&Keyboard.current.tabKey.isPressed;
             bool menuPressed=menuHeld&&!wasMenu;wasMenu=menuHeld;
-            if(busy){HideRays();SetVignette(0,true);UpdateHighlights();return;}
+            HookRecenter();
+            if(busy){HideRays();SetVignette(0,true);ClearWallDim();UpdateHighlights();RememberHead();return;}
             if(menuPressed&&menu)
             {
                 // With the menu open or a message showing, the button clears everything at once; otherwise it opens the menu.
@@ -101,7 +116,56 @@ namespace AfterHours
             handSeen=controllerSeen=false;
             for(int i=0;i<2&&!busy;i++)Interact(i);
             if(IsXR)ObserveHardware();
+            GuardHead();
             UpdateHighlights();
+            RememberHead();
+        }
+        // ---- Roomscale safety
+        // True when a sphere the size of a head at this point is inside the room itself: walls, counters, shelves, desks. Things that
+        // move (anything with a rigidbody: props, held tools, doors), triggers, the player's own body and the menu never count.
+        public bool HeadInside(Vector3 point)
+        {
+            int count=Physics.OverlapSphereNonAlloc(point,HeadRadius,headHits,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+            for(int i=0;i<count;i++)
+            {
+                var c=headHits[i];
+                if(!c||c.attachedRigidbody||c.transform.IsChildOf(transform))continue;
+                if(menu&&c.transform.IsChildOf(menu.transform))continue;
+                if(c.GetComponentInParent<Grabbable>())continue;
+                return true;
+            }
+            return false;
+        }
+        void GuardHead()
+        {
+            bool inside=HeadInside(Head.position);
+            if(inside&&!HeadInWall)ShowHint("Step back. Your head is inside the room.",3);
+            HeadInWall=inside;
+            float was=WallDim;WallDim=Mathf.MoveTowards(WallDim,inside?WallDimMax:0,Time.deltaTime*(inside?4:6));
+            // The dim shares the fade screen with room changes, so it is only written while it is showing or clearing.
+            if(fade&&(WallDim>0||was>0))fade.color=new Color(.025f,.04f,.07f,WallDim);
+        }
+        void ClearWallDim(){WallDim=0;HeadInWall=false;}
+        void RememberHead(){lastHead=Head.position;lastHeadYaw=Head.eulerAngles.y;headSeen=true;}
+        // Holding the headset's own button to recentre. The headset moves its tracking origin; the game then puts the world back so it
+        // does not jump. Roomscale keeps the place and the facing exactly as they were. Seated play keeps the place, turns the room's
+        // main view in front again and recalibrates the seated eye height, which is what a seated player recentres for.
+        void HookRecenter()
+        {
+            if(recenterHooked||!IsXR||OVRManager.display==null)return;
+            OVRManager.display.RecenteredPose+=OnRecentered;recenterHooked=true;
+        }
+        public void OnRecentered()
+        {
+            if(!headSeen||busy)return;
+            var floor=new Vector3(lastHead.x,transform.position.y,lastHead.z);
+            var d=GameDirector.Instance;
+            float yaw=seatedMode&&d&&d.rooms!=null&&d.currentRoom<d.rooms.Length?d.rooms[d.currentRoom].spawn.eulerAngles.y:lastHeadYaw;
+            // Only the view is put back: unlike a teleport, nothing in the hands is let go or moved, not even a block held by force.
+            body.enabled=false;transform.RotateAround(Head.position,Vector3.up,yaw-Head.eulerAngles.y);
+            Vector3 offset=Head.position-transform.position;offset.y=0;transform.position=floor-offset;body.enabled=true;
+            if(seatedMode)comfortReady=false;
+            RememberHead();
         }
         // What the headset says is in use. The runtime's own answer wins; when it gives none, whichever of hand or controller
         // is tracked alone decides, and tracking both at once says nothing.
@@ -174,10 +238,13 @@ namespace AfterHours
         // In seated view a teleport also turns the player to face where they pointed, so turning never needs the chair.
         public static float LandingYaw(Vector3 head,Vector3 point,float fallback)
         {var flat=Vector3.ProjectOnPlane(point-head,Vector3.up);return flat.sqrMagnitude>.09f?Quaternion.LookRotation(flat).eulerAngles.y:fallback;}
-        public void ToggleSeated()
+        public void ToggleSeated(){SetSeated(!seatedMode);}
+        // PLAY MODE in the menu, and the first-visit guide's PLAY STANDING and PLAY SEATED.
+        public void SetSeated(bool on,bool announce=true)
         {
-            seatedMode=!seatedMode;ApplyHeight();SaveComfort();
-            ShowHint(seatedMode?"Seated view on. Eye height "+EyeText+". "+Wording.Turning:"Standing view on. Your tracked height is restored.");
+            seatedMode=on;ApplyHeight();SaveComfort();
+            if(GameDirector.Instance)GameDirector.Instance.PlayModeChanged();
+            if(announce)ShowHint(seatedMode?"Seated play on. Eye height "+EyeText+". "+Wording.Turning:"Roomscale play on. Stand and walk around your space. The game uses your real height.");
         }
         public void CycleSeatedHeight()
         {
@@ -480,6 +547,8 @@ namespace AfterHours
         public void Place(Vector3 floor,float yaw,bool keepHeld=false)
         {
             if(!keepHeld)ReleaseAll();
+            if(WallDim>0&&fade&&!busy)fade.color=new Color(.025f,.04f,.07f,0);
+            ClearWallDim();
             body.enabled=false;float delta=yaw-Head.eulerAngles.y;transform.RotateAround(Head.position,Vector3.up,delta);
             Vector3 offset=Head.position-transform.position;offset.y=0;transform.position=floor-offset;body.enabled=true;
             if(keepHeld)for(int i=0;i<2;i++)if(held[i]){if(held[i].physical){held[i].Release();held[i]=null;aimedTarget[i]=null;}else held[i].Jumped();}
@@ -576,7 +645,11 @@ namespace AfterHours
             }
             catch(System.Exception e){Debug.LogWarning("Haptic clips unavailable, using simple vibration: "+e.Message);clipsUnavailable=true;return false;}
         }
-        void OnDestroy(){if(clipPlayers!=null)foreach(var player in clipPlayers)player?.Dispose();}
+        void OnDestroy()
+        {
+            if(clipPlayers!=null)foreach(var player in clipPlayers)player?.Dispose();
+            if(recenterHooked&&OVRManager.display!=null)OVRManager.display.RecenteredPose-=OnRecentered;
+        }
         // The fallback buzz. The newest buzz in a hand takes it over: an older pattern stops where it is and never switches the newer one off.
         readonly int[] hapticTurn=new int[2];
         IEnumerator Buzz(OVRInput.Controller controller,float[] steps,float strength=1)

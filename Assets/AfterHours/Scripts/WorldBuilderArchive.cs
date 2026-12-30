@@ -74,9 +74,13 @@ namespace AfterHours
                 for(int s=-1;s<=1;s+=2)Art.Box("Archive column",new Vector3(s*9.7f,2.25f,at),new Vector3(.26f,4.5f,.26f),Art.Metal,false);
             }
             Art.Box("Sorting desk",new Vector3(0,.72f,1.25f),new Vector3(6.9f,.15f,1.2f),Art.Wood);
+            // Roomscale: you arrive at the sorting desk, so the middle notes are in reach and the outer ones a step to either side.
+            RoomscaleArrival(ArchiveRoom.Room,new Vector3(0,.04f,.2f));
             for(int x=-1;x<=1;x+=2)Art.Box("Desk support",new Vector3(x*2.8f,.36f,1.25f),new Vector3(.12f,.72f,1),Art.Metal);
             string[] labels={"My job ended.","I lost my routine.","I will never\nwork again.","Everyone must\nthink I failed.","My skills\nstill exist.","I can ask\nfor support."};string[] cats={"FACT","FACT","FEAR","FEAR","STILL TRUE","STILL TRUE"};
             for(int i=0;i<6;i++){var item=Item(labels[i],cats[i],4,new Vector3(-2.8f+i*1.1f,1.05f,1.05f),new Vector3(.9f,.48f,.06f),Art.Paper);var txt=item.GetComponentInChildren<TextMeshPro>();txt.color=dark;
+                // Roomscale: the notes close up along the desk, edge to edge, so four of the six are within a reach of the spot.
+                Spread(ArchiveRoom.Room,item.transform,new Vector3(-2.375f+i*.95f,1.05f,1.05f));
                 // Undo the card's flat proportions so letters keep their shape, and keep the words on the card.
                 txt.transform.localScale=new Vector3(.48f/.9f,1,1);txt.rectTransform.sizeDelta=new Vector2(1.7f,.84f);
                 txt.enableAutoSizing=true;txt.fontSizeMin=1.1f;txt.fontSizeMax=2.35f;txt.fontSize=2.35f;}

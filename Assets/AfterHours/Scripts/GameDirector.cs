@@ -107,7 +107,7 @@ namespace AfterHours
             if(CompletedCount==Chapters.Length)Earn("jacket");if(kitchen.helped)Earn("scarf");
             ApplyClean(player.cleanMode);
             if(intro&&PlayerPrefs.GetInt(IntroGuide.Key,0)==0&&!player.cleanMode)intro.Begin();
-            else Say("Welcome back. A few minutes is enough. Progress saves after each small step. "+Wording.Pick("A left palm pinch","The menu button")+" opens seated and comfort options.");
+            else Say("Welcome back. A few minutes is enough. Progress saves after each small step. "+Wording.Pick("A left palm pinch","The menu button")+" opens play mode, roomscale or seated, and comfort options.");
         }
         void Update()
         {
@@ -231,7 +231,7 @@ namespace AfterHours
             string looked=null;
             if(previewRoom>=0&&from==previewRoom){looked=rooms[previewRoom].title;int was=previewRoom;previewRoom=-1;ResetRoom(was);}
             currentRoom=room;rooms[room].root.SetActive(true);
-            player.Place(rooms[room].spawn.position,rooms[room].spawn.eulerAngles.y);
+            LayOut(room);var arrival=ArrivalFor(room);player.Place(arrival.position,arrival.eulerAngles.y);
             if(room==1&&ocean)ocean.OnArrive();
             if(room==AmbushRoom.Room&&ambush)ambush.OnArrive();
             if(room==WebRoom.Room&&web)web.OnArrive();
@@ -246,6 +246,30 @@ namespace AfterHours
             else if(looked!=null)Say("That was a look round "+looked+". Its stand in the lobby can open it for good.");
         }
         public void Say(string text){if(player)player.ShowHint(text,9);lastSay=Time.time;}
+        // ---- Roomscale first, seated second (RoomLayout)
+        public RoomLayout LayoutOf(int room)=>room>=0&&room<rooms.Length&&rooms[room].root?rooms[room].root.GetComponent<RoomLayout>():null;
+        // Where the player arrives in a room: its roomscale spot when the room has one and is laid out for roomscale, otherwise its arrival point.
+        public Transform ArrivalFor(int room)
+        {
+            var layout=LayoutOf(room);
+            return layout&&layout.roomscaleArrival&&player&&player.UsesRoomscaleLayout?layout.roomscaleArrival:rooms[room].spawn;
+        }
+        void LayOut(int room){var layout=LayoutOf(room);if(layout&&player)layout.Apply(player.UsesRoomscaleLayout);}
+        // PLAY MODE changed. A room with two layouts is laid out again around the player, behind a short fade, and the player stands at
+        // the new mode's arrival spot.
+        public void PlayModeChanged()
+        {
+            if(!ready||!player||player.busy)return;
+            var layout=LayoutOf(currentRoom);
+            if(layout&&layout.RoomscaleApplied!=player.UsesRoomscaleLayout)StartCoroutine(Relayout());
+        }
+        IEnumerator Relayout()
+        {
+            player.busy=true;player.ReleaseAll(true);if(menu)menu.Close();
+            yield return player.Fade(1,.2f);
+            LayOut(currentRoom);var arrival=ArrivalFor(currentRoom);player.Place(arrival.position,arrival.eulerAngles.y);
+            yield return player.Fade(0,.3f);player.busy=false;
+        }
         public void AcceptItem(int room,string label,string message=null)
         {
             var r=rooms[room];r.accepted++;Play(acknowledge);RefreshProgress();

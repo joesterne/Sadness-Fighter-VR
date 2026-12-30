@@ -54,7 +54,7 @@ namespace AfterHours.Editor
         static IEnumerator<float> Checks()
         {
             SceneManager.LoadScene("AfterHours");yield return .8f;
-            Check(!P.seatedMode,"Fresh profile starts with tracked standing height");
+            Check(!P.seatedMode,"Fresh profile starts in roomscale, with tracked standing height");
             Check(!D.menu.IsOpen,"The menu starts closed");
             Check(!D.intro.IsShowing,"A returning player sees no first-visit guide");
             foreach(var t in MenuKey(true))yield return t;
@@ -75,9 +75,9 @@ namespace AfterHours.Editor
             Check(music.on&&music.source.clip==music.theme&&music.Level>Music.Volume*.9f&&D.menu.music&&D.menu.music.text.Contains("MUSIC")&&D.menu.music.text.Contains("ON")&&D.menu.Button(ActionKind.Music),"Music plays in the lobby (the theme), and the menu offers MUSIC (on)");
             foreach(var t in Click(ActionKind.Music))yield return t;yield return Music.FadeSeconds+.3f;
             Check(!music.on&&music.Level==0&&music.Playing==null&&D.menu.music.text.Contains("OFF")&&PlayerPrefs.GetInt(Music.Key,1)==0,"MUSIC fades the music out and pauses it, and the choice is stored");
-            Check(D.rooms[0].root.GetComponentsInChildren<Interactable>(true).All(x=>x.kind==ActionKind.Travel||x.kind==ActionKind.Resume||x.kind==ActionKind.IntroNext||x.kind==ActionKind.IntroSkip||x.kind==ActionKind.GoToMirror||x.kind==ActionKind.MirrorTap||x.kind==ActionKind.WardrobePrev||x.kind==ActionKind.WardrobeNext||x.kind==ActionKind.WardrobeBuy||x.kind==ActionKind.ResetRoomAt||x.kind==ActionKind.TryRoom||x.kind==ActionKind.BuyRoom||x.kind==ActionKind.BuyBundle),"Only doors (and their RESET ROOM), CONTINUE, the mirror (and its glass), its wardrobe (and BUY), the room pack stand (TRY, BUY, EVERYTHING) and the first-visit guide remain as lobby signs");
+            Check(D.rooms[0].root.GetComponentsInChildren<Interactable>(true).All(x=>x.kind==ActionKind.Travel||x.kind==ActionKind.Resume||x.kind==ActionKind.IntroNext||x.kind==ActionKind.IntroSkip||x.kind==ActionKind.IntroSeated||x.kind==ActionKind.GoToMirror||x.kind==ActionKind.MirrorTap||x.kind==ActionKind.WardrobePrev||x.kind==ActionKind.WardrobeNext||x.kind==ActionKind.WardrobeBuy||x.kind==ActionKind.ResetRoomAt||x.kind==ActionKind.TryRoom||x.kind==ActionKind.BuyRoom||x.kind==ActionKind.BuyBundle),"Only doors (and their RESET ROOM), CONTINUE, the mirror (and its glass), its wardrobe (and BUY), the room pack stand (TRY, BUY, EVERYTHING) and the first-visit guide remain as lobby signs");
             foreach(var t in Click(ActionKind.SeatedMode))yield return t;
-            Check(P.seatedMode&&Mathf.Abs(EyeHeight-1.65f)<.03f,"Menu SEATED VIEW enables seated view at 1.65 m");
+            Check(P.seatedMode&&Mathf.Abs(EyeHeight-1.65f)<.03f,"Menu PLAY MODE switches to seated play at 1.65 m");
             foreach(var t in Click(ActionKind.SeatedHeight))yield return t;
             Check(Mathf.Abs(EyeHeight-1.85f)<.03f,"Menu SEATED HEIGHT changes eye height to 1.85 m");
             Check(Mathf.Abs(P.Head.position.y-D.menu.transform.position.y-.16f*D.menu.transform.localScale.y)<.02f,"The open menu moves up with the new eye height");
@@ -260,7 +260,7 @@ namespace AfterHours.Editor
             yield return .9f;
             Check(D.currentRoom==0&&D.lastRoom==3&&Stored.lastRoom==3,"Yes goes back to the lobby, with the room saved for CONTINUE");
             foreach(var t in MenuKey(true))yield return t;foreach(var t in Click(ActionKind.SeatedMode))yield return t;
-            Check(!D.player.seatedMode&&Mathf.Abs(D.player.rig.transform.localPosition.y)<.01f,"Standing view removes the seated offset");
+            Check(!D.player.seatedMode&&Mathf.Abs(D.player.rig.transform.localPosition.y)<.01f,"PLAY MODE back to roomscale removes the seated offset");
         }
         static void Tick()
         {
