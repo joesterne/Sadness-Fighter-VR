@@ -55,7 +55,7 @@ namespace AfterHours.Editor
             SceneManager.LoadScene("AfterHours");yield return .8f;
             var w=W;var lobby=D.rooms[0].root;
             // ---- What the scene holds
-            Check(w&&D.rooms.Length==11&&D.rooms[WebRoom.Room].title=="The NDA web"&&w.director==D,"The game has eleven rooms, and room 9 is The NDA web");
+            Check(w&&D.rooms.Length==12&&D.rooms[WebRoom.Room].title=="The NDA web"&&w.director==D,"The game has twelve rooms, and room 9 is The NDA web");
             Check(GameDirector.Chapters.Length==9&&GameDirector.IsChapter(WebRoom.Room)&&D.rooms[WebRoom.Room].total==18&&w.webs.Length==18,"The NDA web is the eighth chapter, with eighteen webs to cut");
             var door=lobby.GetComponentsInChildren<Interactable>().FirstOrDefault(x=>x.kind==ActionKind.Travel&&x.value==WebRoom.Room);
             Check(door&&D.lobbyProgress.text.Contains("0 / 9"),"The lobby has an eighth door, and counts nine rooms");

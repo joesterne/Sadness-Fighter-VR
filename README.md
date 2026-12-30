@@ -22,6 +22,8 @@ Nine short chapters, played in any order from a midnight lobby, then a sunrise r
 8. **The NDA web**: cut your way out of a ring of cobwebs spun from confidentiality clauses.
 9. **The Fishbowl**: everyone is watching. Break the glass, and the giant watchers fade away.
 
+There is also a door in the lobby floor: **the fun house**, the lobby again, mirrored and with every colour inverted, to wander about in.
+
 On the rooftop there is also a tower of wooden blocks to play while you rest, with real physics, by hand or with controllers.
 
 Nothing is timed and nothing can be failed. Every small step saves, so a five-minute visit counts. A mirror in the lobby lets you change your look and wear pieces you earn by playing.
@@ -49,7 +51,7 @@ To try it on a headset, turn on Developer Mode, connect it by USB and use **Afte
 
 ## More detail
 
-[README-AfterHours.md](README-AfterHours.md) is the full developer guide: every room, the menu, controls, sound, haptics, the fourteen test suites, builds, signing and the outfit add-on setup. Validation results and playtest notes are in [Documentation](Documentation/).
+[README-AfterHours.md](README-AfterHours.md) is the full developer guide: every room, the menu, controls, sound, haptics, the fifteen test suites, builds, signing and the outfit add-on setup. Validation results and playtest notes are in [Documentation](Documentation/).
 
 ## Built with
 

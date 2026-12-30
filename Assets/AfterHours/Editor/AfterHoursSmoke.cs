@@ -416,6 +416,19 @@ namespace AfterHours.Editor
             Queue(keyboard,new KeyboardState(Key.Escape));yield return Delay(.1f);Queue(keyboard,new KeyboardState());yield return Delay(.9f);
             Check(d.currentRoom==0,"The lobby key leaves the rooftop");
             Check(RenderSettings.skybox==daySky&&Mathf.Approximately(RenderSettings.sun.intensity,daySun)&&RenderSettings.sun.transform.rotation==daySunTurn&&RenderSettings.fogColor==dayHaze&&RenderSettings.ambientSkyColor==dayAmbient,"Leaving the rooftop puts the day's sky, sun and haze back");
+            // The door in the lobby floor: walking onto it drops you into the fun house, the lobby the other way round with every colour
+            // inverted, and its own hatch brings you back up.
+            var trapdoor=d.rooms[0].root.GetComponentsInChildren<Portal>().First(x=>x.destination==FunHouseRoom.Room).transform.parent;
+            d.player.smoothMotion=true;d.player.Place(trapdoor.position+new Vector3(0,.04f,-1.4f),0);Aim(trapdoor.position);yield return Delay(.3f);
+            int drops=d.player.RoomChanges;
+            for(float end=Time.time+3;Time.time<end&&d.currentRoom!=FunHouseRoom.Room;){Queue(keyboard,new KeyboardState(Key.W));yield return null;}
+            Queue(keyboard,new KeyboardState());yield return Delay(.9f);
+            Check(d.currentRoom==FunHouseRoom.Room&&d.player.RoomChanges==drops+1,"Walking onto the door in the lobby floor drops you into the fun house");
+            Check(d.funHouse.mirrorTexts.Any(t=>t&&t.text.Contains("9 / 9")),"The fun house's signs count the nine finished chapters, like the lobby's");
+            Capture("Fun house");
+            var wayUp=d.funHouse.wayBack;d.player.Place(wayUp.transform.position+new Vector3(0,.04f,-1.6f),0);yield return Delay(.3f);
+            yield return Click(wayUp);yield return Delay(.9f);
+            Check(d.currentRoom==0,"The fun house's hatch goes back up to the lobby");
             Status="Passed";
         }
         static void Capture(string label)

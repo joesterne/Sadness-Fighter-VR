@@ -31,6 +31,8 @@ namespace AfterHours
         public static Material BowlGlass, BowlRim, BowlWater, Puddle, Gravel;
         // A see-through copy of a solid look, for things that fade away (the Fishbowl's giants). Set by the editor builder, which saves each copy as an asset.
         public static System.Func<Material, Material> Fading;
+        // The same look with its colours turned inside out (the fun house). Set by the editor builder, which saves each copy as an asset.
+        public static System.Func<Material, Material> Inverted;
         public static TMP_FontAsset Font;
         // Outlined lettering. Light text gets a deep-blue outline and dark text an ivory one, so a sign stays readable over whatever is behind it.
         public static Material TextHalo, TextHaloDark;
