@@ -8,14 +8,15 @@ using UnityEngine.SceneManagement;
 
 namespace AfterHours.Editor
 {
-    // Outfit add-ons against the editor's test store: the catalog (a free piece in every slot, a look for every add-on), trying on
-    // at the mirror, BUY (cancelled and finished), a bundle, a reload with the store offline, and a refund.
+    // Add-ons against the editor's test store: the catalog (a free piece in every slot, a look for every add-on), trying on
+    // at the mirror, BUY (cancelled and finished), a bundle, a reload with the store offline, and a refund. Then the fun house as a
+    // room pack (locked, TRY, BUY, offline, refund, never in the backup copy) and the two bundles, EVERY OUTFIT and EVERYTHING.
     // The Meta store itself can only be tried on a headset.
     public static class AddOnValidation
     {
         static IEnumerator<float> run;static double next,deadline;
         static readonly List<string> lines=new List<string>();
-        static readonly string[] keys={CheckpointStore.Key,Wardrobe.Key};
+        static readonly string[] keys={CheckpointStore.Key,Wardrobe.Key,RoomAccess.Key};
         static bool[] existed;static string[] values;static bool introExisted;static int intro;
         public static string Status="Not run";
         const string Hoodie="midnight-hoodie";
@@ -28,7 +29,7 @@ namespace AfterHours.Editor
             if(run!=null)return;
             existed=keys.Select(PlayerPrefs.HasKey).ToArray();values=keys.Select(k=>PlayerPrefs.GetString(k)).ToArray();
             introExisted=PlayerPrefs.HasKey(IntroGuide.Key);intro=PlayerPrefs.GetInt(IntroGuide.Key);
-            foreach(var key in keys)PlayerPrefs.DeleteKey(key);PlayerPrefs.SetInt(IntroGuide.Key,1);D.saveEnabled=false;TestAddOnStore.Reset();
+            foreach(var key in keys)PlayerPrefs.DeleteKey(key);PlayerPrefs.SetInt(IntroGuide.Key,1);D.saveEnabled=false;TestAddOnStore.Reset();RoomAccess.LockInEditor=true;
             lines.Clear();Status="Running";run=Checks();deadline=0;
             EditorApplication.update+=Tick;EditorApplication.playModeStateChanged+=OnPlay;
         }
@@ -108,6 +109,51 @@ namespace AfterHours.Editor
             yield return .1f;
             Check(!W.Has(Hoodie)&&W.State.top=="tee"&&!W.avatar.Wearing(Hoodie)&&W.avatar.Wearing("tee")&&W.Has("jeans"),"After a refund the hoodie is gone and the plain tee is back on; the bundle stays");
             Check(W.FoundCount==0&&W.Owned(OutfitSlot.Top).Count==2,"Earned pieces are untouched by buying and refunding");
+
+            // Room packs: only the fun house is sold. Every chapter and the rooftop stay free.
+            const int Fun=FunHouseRoom.Room;
+            Check(RoomPacks.All.Count==1&&RoomPacks.For(Fun).sku=="room_fun_house"&&GameDirector.Chapters.All(c=>!RoomPacks.IsPaid(c))&&!RoomPacks.IsPaid(5)&&!RoomPacks.IsPaid(0),"The fun house is the only room pack (room_fun_house); every chapter, the rooftop and the lobby are free");
+            Check(Outfits.Bundles.Any(b=>b.id==Outfits.AllOutfitsBundle&&b.sku=="bundle_all_outfits")&&Outfits.Bundles.Any(b=>b.id==Outfits.EverythingBundle&&b.sku=="bundle_everything")&&Outfits.Skus.Distinct().Count()==Outfits.Skus.Count(),"Two bundles, EVERY OUTFIT and EVERYTHING, each with its own SKU");
+            Check(GameDirector.Chapters.All(D.access.Owns)&&!D.access.Owns(Fun)&&!D.CanEnter(Fun),"A new player has every chapter and not the fun house");
+            RoomPackStand Stand()=>D.rooms[0].root.GetComponentsInChildren<RoomPackStand>(true).First(x=>x.room==Fun);
+            D.RefreshStands();
+            Check(Stand().Showing&&Stand().buyButton.activeSelf&&Stand().buyLabel.text.Contains(S.RoomPrice(Fun))&&Stand().bundleButton.activeSelf,"By the hatch, a stand offers TRY, BUY with the price, and EVERYTHING");
+            Check(!D.rooms[Fun].root.GetComponentsInChildren<Transform>(true).Any(x=>x.name=="Room pack stand"),"The fun house's mirrored lobby has no stand of its own");
+            D.Travel(Fun);yield return 1.2f;
+            Check(D.currentRoom==0&&D.player.hint.text.Contains("room pack"),"Stepping onto the hatch, or choosing it, doesn't open a room pack not owned");
+            D.TryRoom(Fun);yield return 1.4f;
+            Check(D.currentRoom==Fun&&D.InPreview&&D.lastRoom!=Fun,"TRY: a look round the fun house, which CONTINUE doesn't remember");
+            D.previewLeft=.3f;yield return 2f;
+            Check(D.currentRoom==0&&D.previewRoom<0&&!D.access.Owns(Fun),"When TRY's time is up the lobby fades back in, and the fun house stays shut");
+            TestAddOnStore.CancelNext=true;D.BuyRoom(Fun);yield return .5f;
+            Check(!D.access.Owns(Fun)&&Stand().Showing&&D.player.hint.text.Contains("Nothing was bought"),"Closing the checkout at the stand buys nothing");
+            D.BuyRoom(Fun);yield return .5f;
+            Check(D.access.Owns(Fun)&&!Stand().Showing&&D.player.hint.text.Contains("is yours"),"BUY: once the store confirms, the fun house is open and its stand goes");
+            D.Travel(Fun);yield return 1.4f;
+            Check(D.currentRoom==Fun&&!D.InPreview&&D.lastRoom==Fun,"Bought, the hatch takes you down like any room");
+            D.Travel(0);yield return 1.4f;
+            // The backup copy of the save sits where anyone with the headset on USB can edit it, so it never holds a room pack.
+            var backup=Path.Combine(Path.GetTempPath(),"AfterHours-addon-check-backup.json");SaveBackup.PathOverride=backup;SaveBackup.Delete();
+            bool wrote=SaveBackup.Write();string copied=File.Exists(backup)?File.ReadAllText(backup):"";SaveBackup.Delete();SaveBackup.PathOverride=null;
+            Check(wrote&&PlayerPrefs.HasKey(RoomAccess.Key)&&!copied.Contains(RoomAccess.Key)&&!copied.Contains("fun-house"),"The backup copy of the save never holds a room pack");
+            TestAddOnStore.Offline=true;
+            foreach(var t in Reload())yield return t;
+            Check(D.access.Owns(Fun)&&!Stand().Showing,"With the store offline, a reload still has the fun house open");
+            TestAddOnStore.Offline=false;
+            TestAddOnStore.Bought.Remove(RoomPacks.For(Fun).sku);restore=S.Restore();
+            for(int i=0;i<300&&!restore.IsCompleted;i++)yield return .02f;
+            yield return .1f;
+            Check(!D.access.Owns(Fun)&&Stand().Showing,"After a refund the fun house is shut again and its stand is back");
+
+            // EVERY OUTFIT at the mirror, under BUY, while something is tried on.
+            D.GoToMirror();yield return 1f;
+            StepTo("polo");yield return .2f;
+            Check(W.TryingOn=="polo"&&W.bundleButton.activeSelf&&W.bundleLabel.text.Contains(S.BundlePrice(Outfits.AllOutfitsBundle)),"Trying an add-on on shows EVERY OUTFIT with its price under BUY");
+            D.BuyBundle(Outfits.AllOutfitsBundle);yield return .5f;
+            Check(addOns.All(p=>W.Has(p.id))&&!D.access.Owns(Fun)&&!S.BundleWorthBuying(Outfits.AllOutfitsBundle)&&!W.bundleButton.activeSelf,"EVERY OUTFIT gives every outfit add-on and nothing else");
+            Check(S.BundleWorthBuying(Outfits.EverythingBundle)&&Stand().bundleButton.activeSelf,"EVERYTHING is still offered while the fun house is shut");
+            var everything=S.BuyBundle(Outfits.EverythingBundle);foreach(var t in Wait(everything))yield return t;yield return .1f;
+            Check(everything.Result==PurchaseResult.Bought&&D.access.Owns(Fun)&&!Stand().Showing&&!S.BundleWorthBuying(Outfits.EverythingBundle),"EVERYTHING opens the fun house too");
         }
         static void Tick()
         {
@@ -119,11 +165,11 @@ namespace AfterHours.Editor
         static void Finish(string result)
         {
             if(run==null)return;run=null;Status=result;EditorApplication.update-=Tick;EditorApplication.playModeStateChanged-=OnPlay;EditorApplication.isPaused=false;
-            if(D)D.saveEnabled=false;TestAddOnStore.Reset();Outfits.Bundles.RemoveAll(b=>b.id=="test-bundle");
+            if(D)D.saveEnabled=false;TestAddOnStore.Reset();Outfits.Bundles.RemoveAll(b=>b.id=="test-bundle");RoomAccess.LockInEditor=false;SaveBackup.PathOverride=null;
             for(int i=0;i<keys.Length;i++){if(existed[i])PlayerPrefs.SetString(keys[i],values[i]);else PlayerPrefs.DeleteKey(keys[i]);}
             if(introExisted)PlayerPrefs.SetInt(IntroGuide.Key,intro);else PlayerPrefs.DeleteKey(IntroGuide.Key);
             PlayerPrefs.Save();
-            Directory.CreateDirectory("Documentation");File.WriteAllLines("Documentation/AddOn-validation.txt",new[]{DateTime.UtcNow.ToString("u"),Status,"Outfit add-ons against the editor's test store: catalog, trying on, BUY, a bundle, an offline reload and a refund."}.Concat(lines));
+            Directory.CreateDirectory("Documentation");File.WriteAllLines("Documentation/AddOn-validation.txt",new[]{DateTime.UtcNow.ToString("u"),Status,"Add-ons against the editor's test store: outfits (catalog, trying on, BUY, a bundle, an offline reload and a refund), the fun house room pack and the two bundles."}.Concat(lines));
             Debug.Log("Add-on validation: "+Status);
         }
     }
@@ -133,7 +179,11 @@ namespace AfterHours.Editor
     {
         const string Buy="After Hours/Add-ons/Buy every add-on in the test store (Play Mode)",Refund="After Hours/Add-ons/Refund the test store's add-ons (Play Mode)";
         [MenuItem(Buy,false,2100)] static async void BuyAll(){try{foreach(var p in Outfits.AddOns.ToList())Debug.Log("Test store: "+p.name+": "+await GameDirector.Instance.shop.Buy(p.id));}catch(Exception e){Debug.LogException(e);}}
-        [MenuItem(Refund,false,2101)] static async void RefundAll(){try{TestAddOnStore.Bought.Clear();await GameDirector.Instance.shop.Restore();Debug.Log("Test store: add-ons refunded");}catch(Exception e){Debug.LogException(e);}}
+        [MenuItem(Refund,false,2101)] static async void RefundAll(){try{TestAddOnStore.Bought.Clear();await GameDirector.Instance.shop.Restore();Debug.Log("Test store: add-ons and room packs refunded");}catch(Exception e){Debug.LogException(e);}}
+        // Play the game as a player who hasn't bought the fun house: its stand appears and the hatch stays shut.
+        const string Lock="After Hours/Add-ons/Lock room packs in Play Mode";
+        [MenuItem(Lock,false,2102)] static void ToggleLock(){RoomAccess.LockInEditor=!RoomAccess.LockInEditor;if(GameDirector.Instance)GameDirector.Instance.RefreshStands();}
+        [MenuItem(Lock,true)] static bool LockShown(){Menu.SetChecked(Lock,RoomAccess.LockInEditor);return true;}
         [MenuItem(Buy,true)][MenuItem(Refund,true)] static bool Ready()=>EditorApplication.isPlaying&&GameDirector.Instance&&GameDirector.Instance.shop!=null&&GameDirector.Instance.shop.store is TestAddOnStore;
     }
 }

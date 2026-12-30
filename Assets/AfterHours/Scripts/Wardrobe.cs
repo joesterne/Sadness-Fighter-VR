@@ -68,9 +68,18 @@ namespace AfterHours
             Sold("loafers","Brass loafers",OutfitSlot.Feet),
             Sold("wellies","Sunshine wellies",OutfitSlot.Feet),
         };
-        // Bundles: one SKU that gives several add-ons, usually for less. None yet; add one here and create its SKU in the dashboard.
-        public struct Bundle { public string id, name, sku; public string[] pieces; }
-        public static readonly List<Bundle> Bundles=new List<Bundle>();
+        // Bundles: one SKU that gives several add-ons for less. allOutfits gives every outfit add-on and allRooms every room pack
+        // (RoomPacks), including ones added later; pieces lists a fixed set instead. Each needs its own durable add-on in the dashboard.
+        public struct Bundle { public string id, name, sku; public string[] pieces; public bool allOutfits, allRooms; }
+        public const string AllOutfitsBundle="all-outfits",EverythingBundle="everything";
+        public static readonly List<Bundle> Bundles=new List<Bundle>
+        {
+            // Offered at the mirror while an add-on is tried on.
+            new Bundle{id=AllOutfitsBundle,name="Every outfit",sku="bundle_all_outfits",allOutfits=true},
+            // Offered at a room pack's stand (the fun house): every outfit and every room pack.
+            new Bundle{id=EverythingBundle,name="Everything",sku="bundle_everything",allOutfits=true,allRooms=true},
+        };
+        public static Bundle GetBundle(string id)=>Bundles.FirstOrDefault(b=>b.id==id);
         public static Piece Get(string id)=>All.FirstOrDefault(p=>p.id==id);
         public static bool Exists(string id)=>All.Any(p=>p.id==id);
         public static bool Earned(Piece p)=>!p.starter&&!p.IsAddOn;
@@ -82,9 +91,12 @@ namespace AfterHours
             var piece=All.FirstOrDefault(p=>p.IsAddOn&&p.sku==sku);
             if(piece.id!=null)return new[]{piece.id};
             var bundle=Bundles.FirstOrDefault(b=>b.sku==sku);
-            return bundle.pieces?.Where(id=>Exists(id)&&Get(id).IsAddOn)??Enumerable.Empty<string>();
+            return BundlePieces(bundle);
         }
-        public static IEnumerable<string> Skus=>AddOns.Select(p=>p.sku).Concat(Bundles.Select(b=>b.sku));
+        public static IEnumerable<string> BundlePieces(Bundle bundle)=>
+            bundle.allOutfits?AddOns.Select(p=>p.id):bundle.pieces?.Where(id=>Exists(id)&&Get(id).IsAddOn)??Enumerable.Empty<string>();
+        // Every SKU the game sells: outfit add-ons, room packs and bundles.
+        public static IEnumerable<string> Skus=>AddOns.Select(p=>p.sku).Concat(RoomPacks.Skus).Concat(Bundles.Select(b=>b.sku));
         // The piece each chapter gives the first time it is finished.
         public static string ForChapter(int room)=>room switch{1=>"jumper",2=>"cap",3=>"cardigan",4=>"true-pin",6=>"lanyard",7=>"letitout-pin",8=>"standup-pin",10=>"goldfish-pin",_=>null};
     }
@@ -123,6 +135,9 @@ namespace AfterHours
         // Shown only while an add-on is being tried on. Its label names the piece and the store's price.
         public GameObject buyButton;
         public TextMeshPro buyLabel;
+        // Under BUY: every outfit at once (the all-outfits bundle), while it is on sale and would add something.
+        public GameObject bundleButton;
+        public TextMeshPro bundleLabel;
         public WardrobeState State { get; private set; }=new WardrobeState();
         public int FoundCount=>State.earned.Count;
         // Add-ons being tried on, by slot, and the one tried most recently (what BUY buys).
@@ -231,6 +246,17 @@ namespace AfterHours
                 {
                     buyLabel.text="BUY  "+Outfits.Get(TryingOn).name.ToUpperInvariant()+"  "+(director&&director.shop!=null?director.shop.Price(TryingOn):null);
                     var press=buyButton.GetComponentInChildren<Interactable>(true);if(press)press.prompt=buyLabel.text;
+                }
+                if(bundleButton)
+                {
+                    var shop=director?director.shop:null;string price=shop!=null?shop.BundlePrice(Outfits.AllOutfitsBundle):null;
+                    bool offer=selling&&price!=null&&shop.BundleWorthBuying(Outfits.AllOutfitsBundle);
+                    if(bundleButton.activeSelf!=offer)bundleButton.SetActive(offer);
+                    if(offer&&bundleLabel)
+                    {
+                        bundleLabel.text="EVERY OUTFIT  ("+Outfits.AddOns.Count()+")  "+price;
+                        var press=bundleButton.GetComponentInChildren<Interactable>(true);if(press)press.prompt=bundleLabel.text;
+                    }
                 }
                 if(status)status.gameObject.SetActive(!selling);
             }

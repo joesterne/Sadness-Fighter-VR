@@ -380,6 +380,8 @@ namespace AfterHours
             Door("09","The\nFishbowl","Everyone is watching.\nBreak the glass.",new Vector3(-4.3f,0,-4.92f),180,Art.Teal,FishbowlRoom.Room);
             // And a door in the floor: the fun house, the lobby the other way round (see WorldBuilderFunHouse).
             Trapdoor(FunHouseRoom.Room,"THE FUN HOUSE");
+            // The fun house is a room pack: until it is bought, TRY and BUY stand on the arrival side of the hatch.
+            PackStand(FunHouseRoom.Room,"THE FUN HOUSE",TrapdoorAt+new Vector3(0,0,-TrapdoorSize.y/2-.45f));
             // A detailed, polished memory occupies the end of each side of the lobby.
             MemoryOffice(new Vector3(-4.6f,0,12));MemoryOffice(new Vector3(4.6f,0,12));
             Art.Box("Reception console",new Vector3(0,.62f,-.3f),new Vector3(4f,1.24f,.65f),Art.Navy);
@@ -451,8 +453,13 @@ namespace AfterHours
             }
             // BUY covers the status board while an add-on is tried on (see Wardrobe.Refresh), and opens the store's checkout.
             var buy=Art.Group("Wardrobe buy",Vector3.zero);
-            Art.Button("Wardrobe buy button","BUY",new Vector3(1.55f,.42f,-.18f),new Vector3(1.05f,.3f,.06f),Art.Coral,ActionKind.WardrobeBuy,d,0,buy);
-            wardrobe.buyButton=buy.gameObject;wardrobe.buyLabel=buy.Find("Wardrobe buy button label").GetComponent<TextMeshPro>();buy.gameObject.SetActive(false);
+            Art.Button("Wardrobe buy button","BUY",new Vector3(1.55f,.48f,-.18f),new Vector3(1.05f,.2f,.06f),Art.Coral,ActionKind.WardrobeBuy,d,0,buy);
+            wardrobe.buyButton=buy.gameObject;wardrobe.buyLabel=buy.Find("Wardrobe buy button label").GetComponent<TextMeshPro>();
+            // Under BUY, while the bundle is on sale and would add something: every outfit at once.
+            var all=Art.Group("Wardrobe bundle",Vector3.zero,buy);
+            Art.Button("Wardrobe bundle button","EVERY OUTFIT",new Vector3(1.55f,.3f,-.18f),new Vector3(1.05f,.12f,.06f),Art.Gold,ActionKind.BuyBundle,d,Outfits.Bundles.FindIndex(b=>b.id==Outfits.AllOutfitsBundle),all);
+            wardrobe.bundleButton=all.gameObject;wardrobe.bundleLabel=all.Find("Wardrobe bundle button label").GetComponent<TextMeshPro>();
+            buy.gameObject.SetActive(false);
             // Where to stand: MIRROR on the desk brings the player here, facing the glass.
             d.mirrorSpot=Art.Group("Mirror spot",new Vector3(0,.04f,-1.7f));
             for(int s=-1;s<=1;s+=2)

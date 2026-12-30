@@ -44,6 +44,31 @@ namespace AfterHours
             Art.Root=old;
         }
 
+        public const string PackStandName="Room pack stand";
+        // The fun house is a room pack (RoomPacks): until it is bought, a small stand on the arrival side of the hatch offers TRY and BUY.
+        // It stands in front of the hatch's near edge, facing the arrival point, about a metre high so it reads seated or standing.
+        static void PackStand(int room,string title,Vector3 position)
+        {
+            var old=Art.Root;var t=Art.Group(PackStandName,position);Art.Root=t;
+            var stand=t.gameObject.AddComponent<RoomPackStand>();stand.director=d;stand.room=room;
+            var body=Art.Group("Room pack stand body",Vector3.zero,t);stand.body=body.gameObject;
+            Art.Box("Stand post",new Vector3(0,.42f,.04f),new Vector3(.06f,.84f,.06f),Art.Gold,false,body);
+            Art.Box("Stand foot",new Vector3(0,.012f,.04f),new Vector3(.4f,.025f,.3f),Art.Gold,false,body);
+            Art.Box("Stand board",new Vector3(0,1.0f,.03f),new Vector3(.96f,.5f,.04f),Art.Navy,false,body);
+            Art.Text("Stand title",title+"  /  ROOM PACK",new Vector3(0,1.19f,0),.06f,ivory,.9f,body);
+            Art.Button("Try "+title,"TRY  /  2 MIN",new Vector3(-.22f,1.03f,-.005f),new Vector3(.4f,.15f,.04f),Art.Teal,ActionKind.TryRoom,d,room,body);
+            var buy=Art.Group("Room pack buy",Vector3.zero,body);stand.buyButton=buy.gameObject;
+            Art.Button("Buy "+title,"BUY",new Vector3(.22f,1.03f,-.005f),new Vector3(.4f,.15f,.04f),Art.Coral,ActionKind.BuyRoom,d,room,buy);
+            stand.buyLabel=buy.Find("Buy "+title+" label").GetComponent<TextMeshPro>();
+            var bundle=Art.Group("Room pack bundle",Vector3.zero,body);stand.bundleButton=bundle.gameObject;
+            Art.Button("Buy everything","EVERYTHING",new Vector3(0,.85f,-.005f),new Vector3(.88f,.1f,.04f),Art.Gold,ActionKind.BuyBundle,d,Outfits.Bundles.FindIndex(b=>b.id==Outfits.EverythingBundle),bundle);
+            stand.bundleLabel=bundle.Find("Buy everything label").GetComponent<TextMeshPro>();
+            stand.note=Art.Text("Stand note","NOT IN THE STORE YET",new Vector3(.22f,1.03f,0),.045f,muted,.4f,body);
+            // Hidden until the game decides at launch that the room is not owned (RoomPackStand.Refresh).
+            body.gameObject.SetActive(false);
+            Art.Root=old;
+        }
+
         // Builds room 11 from the finished lobby. Runs once every room's plates are fitted and guidance is marked, so the copy
         // carries both. Every transform in the copy is reflected across the room's middle (x to -x, and each turn the other
         // way): the shapes are all symmetric left to right, so this is the lobby's mirror image without any negative scale,
@@ -58,7 +83,7 @@ namespace AfterHours
             // Pairs of signs, lobby and copy, before anything is taken out of the copy (Instantiate keeps the order).
             var lobbyTexts=lobby.GetComponentsInChildren<TextMeshPro>(true);var copyTexts=copy.GetComponentsInChildren<TextMeshPro>(true);
             // The lobby's own moving parts stay upstairs: the first-visit guide, the reflection in the mirror, the X-ray and BUY.
-            foreach(var name in new[]{"First visit guide","Reflection","X-ray backdrop","Wardrobe buy"})
+            foreach(var name in new[]{"First visit guide","Reflection","X-ray backdrop","Wardrobe buy",PackStandName})
                 foreach(var part in copy.GetComponentsInChildren<Transform>(true).Where(x=>x.name==name).ToArray())if(part)Object.DestroyImmediate(part.gameObject);
             var hatch=copy.GetComponentsInChildren<Transform>(true).First(x=>x.name==TrapdoorName);
             // Nothing down here works except the hatch back up: the doors, CONTINUE, the mirror and the wardrobe are only their look.

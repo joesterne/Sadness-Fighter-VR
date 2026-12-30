@@ -165,7 +165,8 @@ namespace AfterHours.Editor
                 Check(!handsOnly.Any(w=>sign.controllers.Contains(w)),"Controller wording on '"+sign.name+"' says nothing of pinching or palms");
                 Check(!controllersOnly.Any(w=>sign.hands.Contains(w)),"Hands wording on '"+sign.name+"' says nothing of triggers, sticks or B / Y");
             }
-            var moveSign=signs.First(s=>s.name=="Move instructions").GetComponent<TMP_Text>();
+            // The fun house copies the lobby, board and all, so take the lobby's own board: the copy sits in a room that is switched off.
+            var moveSign=signs.First(s=>s.name=="Move instructions"&&s.transform.IsChildOf(D.rooms[0].root.transform)).GetComponent<TMP_Text>();
             Wording.Set(InputKind.Hands);yield return .3f;
             Check(moveSign.text.Contains("PINCH")&&!moveSign.text.Contains("SQUEEZE"),"The lobby board says pinch to a player using hands");
             Wording.Set(InputKind.Controllers);yield return .3f;

@@ -1,6 +1,6 @@
-2026-12-13 17:54:46Z
+2026-12-13 18:37:32Z
 Passed
-Outfit add-ons against the editor's test store: catalog, trying on, BUY, a bundle, an offline reload and a refund.
+Add-ons against the editor's test store: outfits (catalog, trying on, BUY, a bundle, an offline reload and a refund), the fun house room pack and the two bundles.
 PASS: Every outfit slot has a free starter piece, so nothing needs buying
 PASS: The wardrobe has a row for every outfit slot (7)
 PASS: Every add-on has its own SKU, named after its id (23 add-ons)
@@ -31,3 +31,21 @@ PASS: A bundle gives every piece in it
 PASS: With the store offline, a reload still has the hoodie on and the bundle's pieces
 PASS: After a refund the hoodie is gone and the plain tee is back on; the bundle stays
 PASS: Earned pieces are untouched by buying and refunding
+PASS: The fun house is the only room pack (room_fun_house); every chapter, the rooftop and the lobby are free
+PASS: Two bundles, EVERY OUTFIT and EVERYTHING, each with its own SKU
+PASS: A new player has every chapter and not the fun house
+PASS: By the hatch, a stand offers TRY, BUY with the price, and EVERYTHING
+PASS: The fun house's mirrored lobby has no stand of its own
+PASS: Stepping onto the hatch, or choosing it, doesn't open a room pack not owned
+PASS: TRY: a look round the fun house, which CONTINUE doesn't remember
+PASS: When TRY's time is up the lobby fades back in, and the fun house stays shut
+PASS: Closing the checkout at the stand buys nothing
+PASS: BUY: once the store confirms, the fun house is open and its stand goes
+PASS: Bought, the hatch takes you down like any room
+PASS: The backup copy of the save never holds a room pack
+PASS: With the store offline, a reload still has the fun house open
+PASS: After a refund the fun house is shut again and its stand is back
+PASS: Trying an add-on on shows EVERY OUTFIT with its price under BUY
+PASS: EVERY OUTFIT gives every outfit add-on and nothing else
+PASS: EVERYTHING is still offered while the fun house is shut
+PASS: EVERYTHING opens the fun house too
