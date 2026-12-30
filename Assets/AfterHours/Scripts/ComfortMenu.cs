@@ -7,7 +7,7 @@ using UnityEngine;
 namespace AfterHours
 {
     // Comfort and room options. The left controller's menu button, a left-hand palm pinch, or Tab on desktop opens and closes it.
-    // It opens at arm's length just below eye level, so every option is in reach from a chair, and it moves and turns with the player.
+    // It opens at arm's length just below eye level, so every option is in reach standing or from a chair, and it moves and turns with the player.
     // It is drawn as a paper binder with curly rings along the top. The arrows at the foot turn the page over the rings: page 1 holds the
     // comfort options, page 2 resets rooms (tick rooms, or ALL ROOMS, then RESET TICKED ROOMS). It always opens on page 1.
     public class ComfortMenu : MonoBehaviour
@@ -128,7 +128,7 @@ namespace AfterHours
             if(tryAgain)tryAgain.SetActive(GameDirector.IsChapter(room));
             if(status&&director.rooms!=null&&room<director.rooms.Length)status.text=director.rooms[room].title.ToUpperInvariant();
             string eye=p.SeatedEyeHeight.ToString("0.00",CultureInfo.InvariantCulture)+" m";
-            Set(seated,"SEATED VIEW\n"+(p.seatedMode?"ON":"OFF"));
+            Set(seated,"PLAY MODE\n"+(p.seatedMode?"SEATED":"ROOMSCALE"));
             Set(height,"SEATED HEIGHT\n"+new[]{"LOW","MID","HIGH"}[Mathf.Clamp(p.seatedHeightIndex,0,2)]+"  "+eye);
             Set(walking,"MOVEMENT\n"+(p.smoothMotion?"WALK + TELEPORT":"TELEPORT ONLY"));
             Set(vignette,"COMFORT VIGNETTE\n"+(p.comfortVignette?"ON":"OFF"));

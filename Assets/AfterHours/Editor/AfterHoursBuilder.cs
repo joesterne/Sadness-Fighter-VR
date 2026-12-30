@@ -374,6 +374,8 @@ namespace AfterHours.Editor
         static bool Dynamic(Transform t,Transform room,GameDirector d)
         {
             if(t.GetComponentInParent<Grabbable>(true)||t.GetComponentInParent<MirrorAvatar>(true)||t.GetComponentInParent<Breakable>(true)||t.GetComponentInParent<CabinetDoor>(true))return true;
+            // Anything a room moves between its seated and roomscale layouts keeps its own mesh.
+            var layout=room.GetComponent<RoomLayout>();if(layout)foreach(var m in layout.moves)if(m.target&&t.IsChildOf(m.target))return true;
             for(var p=t;p&&p!=room;p=p.parent)if(!p.gameObject.activeSelf)return true;
             if(d.ocean&&d.ocean.horizon&&t.IsChildOf(d.ocean.horizon))return true;
             if(d.kitchen&&d.kitchen.crowd!=null)foreach(var c in d.kitchen.crowd)if(t.IsChildOf(c.transform))return true;

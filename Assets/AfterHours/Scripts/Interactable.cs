@@ -1,7 +1,7 @@
 using UnityEngine;
 namespace AfterHours
 {
-    public enum ActionKind { Travel, Brew, Help, Rest, SmoothMotion, GentleAudience, Row, ResetRoom, SeatedMode, SeatedHeight, Resume, TurnLeft, TurnRight, TurnAround, FaceForward, Vignette, CloseMenu, IntroNext, IntroSkip, GoToMirror, WardrobePrev, WardrobeNext, ChooseLine, PutBatBack, NewComputer, CleanMode, NightOcean, MirrorTap, Cabinet, Steam, AmbushFeeling, AmbushReply, AmbushBalloon, AmbushNose, StandUp, GentleAmbush, DarkOpening, WardrobeBuy, Music, KillItWithFire, NewTower, ResetRoomAt, MenuPage, ResetToggle, ResetAllToggle, ResetChosen, TryRoom, BuyRoom, BuyBundle }
+    public enum ActionKind { Travel, Brew, Help, Rest, SmoothMotion, GentleAudience, Row, ResetRoom, SeatedMode, SeatedHeight, Resume, TurnLeft, TurnRight, TurnAround, FaceForward, Vignette, CloseMenu, IntroNext, IntroSkip, GoToMirror, WardrobePrev, WardrobeNext, ChooseLine, PutBatBack, NewComputer, CleanMode, NightOcean, MirrorTap, Cabinet, Steam, AmbushFeeling, AmbushReply, AmbushBalloon, AmbushNose, StandUp, GentleAmbush, DarkOpening, WardrobeBuy, Music, KillItWithFire, NewTower, ResetRoomAt, MenuPage, ResetToggle, ResetAllToggle, ResetChosen, TryRoom, BuyRoom, BuyBundle, IntroSeated }
     public class Interactable : MonoBehaviour
     {
         public ActionKind kind;
@@ -32,6 +32,7 @@ namespace AfterHours
                 case ActionKind.CloseMenu: if(director.menu)director.menu.Close();break;
                 case ActionKind.IntroNext: if(director.intro)director.intro.Next();break;
                 case ActionKind.IntroSkip: if(director.intro)director.intro.Skip();break;
+                case ActionKind.IntroSeated: if(director.intro)director.intro.ChooseSeated();break;
                 case ActionKind.GoToMirror: director.GoToMirror();break;
                 case ActionKind.WardrobePrev: if(director.wardrobe)director.wardrobe.Cycle(value,-1);break;
                 case ActionKind.WardrobeNext: if(director.wardrobe)director.wardrobe.Cycle(value,1);break;
