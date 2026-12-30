@@ -1,0 +1,105 @@
+2026-12-29 15:34:40Z
+Passed
+Roomscale first, seated second: the default, the first-visit choice, PLAY MODE, dimming while the head is inside a wall, room for a standing head at every arrival point, and recentring.
+PASS: A fresh profile plays roomscale: standing, at the headset's own height, with no seated lift
+PASS: A first visit opens the guide
+PASS: The first card offers PLAY STANDING and PLAY SEATED in place of SKIP
+PASS: The guide's words name both ways to play, and the menu step names PLAY MODE
+PASS: The button to press exists
+PASS: PLAY SEATED switches seated play on at 1.65 m, stores it, and moves the guide on
+PASS: From the second card the choice is gone and SKIP is back
+PASS: The button to press exists
+PASS: PLAY STANDING switches back to roomscale, at the tracked height, and moves the guide on
+PASS: The menu's first comfort button reads PLAY MODE: ROOMSCALE
+PASS: The button to press exists
+PASS: PLAY MODE switches to SEATED and says so
+PASS: The button to press exists
+PASS: And back to ROOMSCALE, which gives the tracked height back
+PASS: Standing at the lobby's arrival point, the head is clear
+PASS: A head inside a wall dims the view to 0.90
+PASS: And asks the player to step back
+PASS: Stepping out clears the dim completely
+PASS: Something that moves (a prop, a door, a held tool) never dims the view
+PASS: Nor does a trigger, such as a cobweb
+PASS: A room change while dimmed arrives with a clear view
+PASS: The lobby: a head at 1.45 m over the arrival point is clear
+PASS: The lobby: a head at 1.65 m over the arrival point is clear
+PASS: The lobby: a head at 1.85 m over the arrival point is clear
+INFO: The lobby floor around the arrival point: 0.5 m out: all clear; 1.0 m out: 1 of 8 blocked (behind)
+PASS: Ocean of shame: a head at 1.45 m over the arrival point is clear
+PASS: Ocean of shame: a head at 1.65 m over the arrival point is clear
+PASS: Ocean of shame: a head at 1.85 m over the arrival point is clear
+INFO: Ocean of shame floor around the arrival point: 0.5 m out: all clear; 1.0 m out: all clear
+PASS: Heavy things: a head at 1.45 m over the arrival point is clear
+PASS: Heavy things: a head at 1.65 m over the arrival point is clear
+PASS: Heavy things: a head at 1.85 m over the arrival point is clear
+INFO: Heavy things floor around the arrival point: 0.5 m out: all clear; 1.0 m out: all clear
+PASS: A small spill: a head at 1.45 m over the arrival point is clear
+PASS: A small spill: a head at 1.65 m over the arrival point is clear
+PASS: A small spill: a head at 1.85 m over the arrival point is clear
+INFO: A small spill floor around the arrival point: 0.5 m out: all clear; 1.0 m out: all clear
+PASS: The infinite archive: a head at 1.45 m over the arrival point is clear
+PASS: The infinite archive: a head at 1.65 m over the arrival point is clear
+PASS: The infinite archive: a head at 1.85 m over the arrival point is clear
+INFO: The infinite archive floor around the arrival point: 0.5 m out: all clear; 1.0 m out: all clear
+PASS: Room for tomorrow: a head at 1.45 m over the arrival point is clear
+PASS: Room for tomorrow: a head at 1.65 m over the arrival point is clear
+PASS: Room for tomorrow: a head at 1.85 m over the arrival point is clear
+INFO: Room for tomorrow floor around the arrival point: 0.5 m out: all clear; 1.0 m out: all clear
+PASS: The old résumé: a head at 1.45 m over the arrival point is clear
+PASS: The old résumé: a head at 1.65 m over the arrival point is clear
+PASS: The old résumé: a head at 1.85 m over the arrival point is clear
+INFO: The old résumé floor around the arrival point: 0.5 m out: all clear; 1.0 m out: all clear
+PASS: The rage room: a head at 1.45 m over the arrival point is clear
+PASS: The rage room: a head at 1.65 m over the arrival point is clear
+PASS: The rage room: a head at 1.85 m over the arrival point is clear
+INFO: The rage room floor around the arrival point: 0.5 m out: all clear; 1.0 m out: 5 of 8 blocked (ahead, ahead right, right, left, ahead left)
+PASS: The ambush: a head at 1.45 m over the arrival point is clear
+PASS: The ambush: a head at 1.65 m over the arrival point is clear
+PASS: The ambush: a head at 1.85 m over the arrival point is clear
+INFO: The ambush floor around the arrival point: 0.5 m out: all clear; 1.0 m out: 1 of 8 blocked (ahead)
+PASS: The NDA web: a head at 1.45 m over the arrival point is clear
+PASS: The NDA web: a head at 1.65 m over the arrival point is clear
+PASS: The NDA web: a head at 1.85 m over the arrival point is clear
+INFO: The NDA web floor around the arrival point: 0.5 m out: 1 of 8 blocked (behind right); 1.0 m out: all clear
+PASS: The Fishbowl: a head at 1.45 m over the arrival point is clear
+PASS: The Fishbowl: a head at 1.65 m over the arrival point is clear
+PASS: The Fishbowl: a head at 1.85 m over the arrival point is clear
+INFO: The Fishbowl floor around the arrival point: 0.5 m out: 6 of 8 blocked (ahead, ahead right, right, behind right, left, ahead left); 1.0 m out: all clear
+PASS: The fun house: a head at 1.45 m over the arrival point is clear
+PASS: The fun house: a head at 1.65 m over the arrival point is clear
+PASS: The fun house: a head at 1.85 m over the arrival point is clear
+INFO: The fun house floor around the arrival point: 0.5 m out: all clear; 1.0 m out: 1 of 8 blocked (behind)
+PASS: Every room the profile can enter was checked (12)
+PASS: A recentre in roomscale leaves the world exactly where it was
+PASS: A recentre in seated play keeps the place, turns the room's main view in front and keeps the seated eye height
+PASS: Back in roomscale
+PASS: The heavy room has a roomscale layout: five plinths and their five boxes
+PASS: The kitchen, the archive (with its six notes closed up) and the résumé room have a roomscale arrival spot
+PASS: On the desktop, even in roomscale, the heavy room keeps its built layout
+PASS: Laid out for roomscale, every plinth and box stands at its roomscale place
+PASS: Every box is a step from the arrival point, about 1.5 m away
+PASS: The plinths stand apart, none overlapping another
+PASS: Each plinth is turned to face the arrival point
+PASS: Nothing stands where the player arrives
+PASS: PLAY MODE to SEATED in the room lays it out as built, and the delivered box stays in the truck
+PASS: And the player stands at the arrival point again
+PASS: Back to ROOMSCALE: laid out again, and the delivered box's home moved with its plinth
+PASS: TRY AGAIN puts the delivered box back on its roomscale plinth
+PASS: A small spill: a roomscale player arrives at its roomscale spot
+PASS: A small spill: a head at 1.45 m over the roomscale spot is clear
+PASS: A small spill: a head at 1.65 m over the roomscale spot is clear
+PASS: A small spill: a head at 1.85 m over the roomscale spot is clear
+PASS: The infinite archive: a roomscale player arrives at its roomscale spot
+PASS: The infinite archive: a head at 1.45 m over the roomscale spot is clear
+PASS: The infinite archive: a head at 1.65 m over the roomscale spot is clear
+PASS: The infinite archive: a head at 1.85 m over the roomscale spot is clear
+PASS: The old résumé: a roomscale player arrives at its roomscale spot
+PASS: The old résumé: a head at 1.45 m over the roomscale spot is clear
+PASS: The old résumé: a head at 1.65 m over the roomscale spot is clear
+PASS: The old résumé: a head at 1.85 m over the roomscale spot is clear
+PASS: In the kitchen the spout is within 1.2 m and your cup within 1.5 m
+PASS: In the archive 4 of the six notes are within a step and a reach
+PASS: In the résumé room every page is within a step and a reach, and the shredder a step or two to the right
+PASS: Switching to seated in the résumé room brings the player back to the built arrival point
+PASS: The profile ends in roomscale, with every room laid out as built again
