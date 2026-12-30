@@ -20,19 +20,19 @@ Nine short chapters, played in any order from a midnight lobby, then a sunrise r
 6. **The rage room**: take a bat to your old work computer.
 7. **The ambush**: name how you feel until two giant clowns shrink.
 8. **The NDA web**: cut your way out of a ring of cobwebs spun from confidentiality clauses.
-9. **The Fishbowl**: everyone is watching. Break the glass, and the giant watchers fade away.
+9. **The Fishbowl**: everyone is watching. Break the glass, and the giant watchers fade away. New in version 1.1.
 
-There is also a door in the lobby floor: **the fun house**, the lobby again, mirrored and with every colour inverted, to wander about in.
+There is also a door in the lobby floor: **the fun house**, the lobby again, mirrored and with every colour inverted, to wander about in. It is the one paid room: TRY gives a two-minute look round, and BUY opens it for good.
 
 On the rooftop there is also a tower of wooden blocks to play while you rest, with real physics, by hand or with controllers.
 
 Nothing is timed and nothing can be failed. Every small step saves, so a five-minute visit counts. A mirror in the lobby lets you change your look and wear pieces you earn by playing.
 
-The game is meant to be free to play. Every chapter and comfort option is free, and the optional outfit add-ons are cosmetic only.
+The game is free to play. Every chapter and comfort option is free. What you can buy is cosmetic or extra: outfit add-ons at the mirror, the fun house, and two bundles, **EVERY OUTFIT** and **EVERYTHING** (every outfit plus the fun house).
 
 ## Comfort and access
 
-- Roomscale first: play standing and walk around your space at your real height. The view dims if your head goes into a wall.
+- Roomscale first: the first card asks PLAY STANDING or PLAY SEATED. Standing, you play at your real height and walk around your space, and the heavy room, kitchen, archive and résumé room spread out to walk through. The view dims if your head goes into a wall.
 - Seated second: choose PLAY SEATED on the first card or PLAY MODE in the menu, and every chapter can be finished from the seat, within arm's reach.
 - Hand tracking first, controllers whenever you pick them up.
 - Snap turns, teleport, a comfort vignette, three seated heights and FACE FORWARD.
@@ -52,11 +52,11 @@ To try it on a headset, turn on Developer Mode, connect it by USB and use **Afte
 
 ## More detail
 
-[README-AfterHours.md](README-AfterHours.md) is the full developer guide: every room, the menu, controls, sound, haptics, the fifteen test suites, builds, signing and the outfit add-on setup. Validation results and playtest notes are in [Documentation](Documentation/).
+[README-AfterHours.md](README-AfterHours.md) is the full developer guide: every room, the menu, controls, sound, haptics, the sixteen test suites, builds, signing and the outfit add-on setup. Validation results and playtest notes are in [Documentation](Documentation/).
 
 ## Built with
 
-Unity, the Meta XR SDK and AI coding tools. All geometry, wording, music and sound were made for this project, the audio is synthesised by `Tools/make_audio.py` and the haptic clips are written by `Tools/make_haptics.js`.
+Unity 6000.6, the Meta XR SDK 210 and AI coding tools. All geometry, wording, music and sound were made for this project, the audio is synthesised by `Tools/make_audio.py` and the haptic clips are written by `Tools/make_haptics.js`.
 
 ## What's next
 
