@@ -248,9 +248,11 @@ namespace AfterHours
         }
         public void CycleSeatedHeight()
         {
-            // From standing, the first press switches on seated view at the saved height.
+            // From standing, the first press switches on seated view at the saved height, and lays the room out for seated play as PLAY MODE does.
+            bool wasSeated=seatedMode;
             if(seatedMode)seatedHeightIndex=(seatedHeightIndex+1)%3;else seatedMode=true;
             ApplyHeight();SaveComfort();
+            if(!wasSeated&&GameDirector.Instance)GameDirector.Instance.PlayModeChanged();
             ShowHint("Seated eye height: "+EyeText+". Change it again whenever you like.");
         }
         public void ToggleVignette()

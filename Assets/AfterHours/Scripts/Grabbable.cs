@@ -232,12 +232,15 @@ namespace AfterHours
         public void ReturnHome(){SendTo(homePosition,homeRotation);}
         public Vector3 Home{get{Initialize();return homePosition;}}
         // The room was laid out again for the other play mode (RoomLayout): this lives somewhere else now. Resting at home, it moves there
-        // at once; held, delivered, gliding or in the air, it stays put and goes to the new home when it next goes home.
+        // at once; already gliding home (let go as the mode changed), it glides to the new home instead; held, delivered or in the air, it
+        // stays put and goes to the new home when it next goes home.
         public void MoveHome(Vector3 position,Quaternion rotation)
         {
             Initialize();
             bool resting=!held&&!processed&&!sending&&!thrown&&(transform.position-homePosition).sqrMagnitude<.0025f;
+            bool goingHome=sending&&!processed&&!catchSlot&&(sendPoint-homePosition).sqrMagnitude<.0025f;
             homePosition=position;homeRotation=rotation;
+            if(goingHome){sendPoint=position;sendRotation=rotation;return;}
             if(!resting)return;
             if(Body&&!Body.isKinematic){Body.linearVelocity=Vector3.zero;Body.angularVelocity=Vector3.zero;}
             Snap(position,rotation);
