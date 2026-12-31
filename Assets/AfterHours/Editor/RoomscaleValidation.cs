@@ -42,6 +42,7 @@ namespace AfterHours.Editor
             if(!Physics.Raycast(P.Head.position,P.Head.forward,out var hit,14,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)||hit.collider.GetComponentInParent<Interactable>()!=b)
                 throw new Exception("Pointer target obstructed: "+b.name+" by "+(hit.collider?hit.collider.name:"nothing"));
         }
+        static void AimAt(Vector3 point){P.Head.rotation=Quaternion.LookRotation(point-P.Head.position);}
         static void Press(bool down){Queue(mouse,new MouseState().WithButton(MouseButton.Left,down));}
         static IEnumerable<float> Click(Interactable b){Check(b,"The button to press exists");Aim(b);Press(true);yield return .12f;Press(false);yield return .2f;}
         static IEnumerable<float> Hold(Key key,float seconds){Queue(keyboard,new KeyboardState(key));yield return seconds;Queue(keyboard,new KeyboardState());yield return .15f;}
@@ -170,6 +171,22 @@ namespace AfterHours.Editor
             Check(heavy.RoomscaleApplied&&heavy.moves.Where(m=>m.target!=boxes[0].transform).All(m=>At(m,true))&&Vector3.Distance(boxes[0].Home,World(heavy.moves.First(m=>m.target==boxes[0].transform),true))<.01f,"Back to ROOMSCALE: laid out again, and the delivered box's home moved with its plinth");
             D.ResetRoom(2);yield return 1f;
             Check(Vector3.Distance(boxes[0].transform.position,World(heavy.moves.First(m=>m.target==boxes[0].transform),true))<.02f,"TRY AGAIN puts the delivered box back on its roomscale plinth");
+            // A box in the hand as PLAY MODE changes is let go and glides to its new home, not back to where it lived in the old layout.
+            for(float end=Time.time+6;P.busy&&Time.time<end;)yield return .2f;
+            var carried=boxes[1];var carriedMove=heavy.moves.First(m=>m.target==carried.transform);
+            AimAt(carried.transform.position);Press(true);yield return .6f;
+            Check(carried.held&&P.IsHolding(carried),"The player's hand holds a box in the roomscale layout");
+            P.SetSeated(true);yield return .3f;Press(false);yield return 1.5f;
+            Check(!carried.held&&!P.IsHolding(carried)&&Vector3.Distance(carried.transform.position,World(carriedMove,false))<.03f&&Vector3.Distance(carried.Home,World(carriedMove,false))<.01f,"PLAY MODE to SEATED with a box in hand lets it go, and it glides to its seated home, not its old roomscale one");
+            P.SetSeated(false);yield return 1.5f;
+            Check(heavy.RoomscaleApplied&&At(carriedMove,true),"And back in roomscale it is on its roomscale plinth again");
+            // SEATED HEIGHT pressed while standing switches to seated play, so it lays the room out for seated play too.
+            D.ClearMessages();P.CycleSeatedHeight();yield return 1f;
+            Check(P.seatedMode&&!heavy.RoomscaleApplied&&heavy.moves.All(m=>At(m,false))&&Flat(P.Head.position,D.rooms[2].spawn.position)<.05f&&!P.busy,"SEATED HEIGHT from roomscale switches to seated and lays the room out as built, with the player at the arrival point");
+            P.CycleSeatedHeight();yield return .5f;
+            Check(P.seatedMode&&!heavy.RoomscaleApplied&&!P.busy,"A second SEATED HEIGHT press only changes the height");
+            P.SetSeated(false,false);yield return 1f;
+            Check(heavy.RoomscaleApplied&&heavy.moves.All(m=>At(m,true)),"Back to ROOMSCALE, laid out for walking again");
             // The rooms with their own roomscale spot: arriving there, with room for the head and the work within a step or two.
             foreach(int r in new[]{3,ArchiveRoom.Room,6})
             {
@@ -206,7 +223,7 @@ namespace AfterHours.Editor
             if(keyboard!=null)Queue(keyboard,new KeyboardState());
             TestInput.Release();if(mouse!=null)InputSystem.RemoveDevice(mouse);if(keyboard!=null)InputSystem.RemoveDevice(keyboard);
             for(int i=0;i<keys.Length;i++){if(!existed[i])PlayerPrefs.DeleteKey(keys[i]);else if(i==0)PlayerPrefs.SetString(keys[i],checkpoint);else if(keys[i]==Wardrobe.Key)PlayerPrefs.SetString(keys[i],wardrobe);else PlayerPrefs.SetInt(keys[i],values[i]);}PlayerPrefs.Save();
-            Directory.CreateDirectory("Documentation");File.WriteAllLines("Documentation/Roomscale-validation.txt",new[]{DateTime.UtcNow.ToString("u"),Status,"Roomscale first, seated second: the default, the first-visit choice, PLAY MODE, dimming while the head is inside a wall, room for a standing head at every arrival point, and recentring."}.Concat(lines));
+            Directory.CreateDirectory("Documentation");File.WriteAllLines("Documentation/Roomscale-validation.txt",new[]{DateTime.UtcNow.ToString("u"),Status,"Roomscale first, seated second: the default, the first-visit choice, PLAY MODE (with a box in hand, and from SEATED HEIGHT), dimming while the head is inside a wall, room for a standing head at every arrival point, and recentring."}.Concat(lines));
             Debug.Log("[RoomscaleValidation] "+Status);
         }
     }
